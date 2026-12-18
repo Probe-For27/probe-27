@@ -1,0 +1,54 @@
+:root{--navy:#050b24;--blue:#3253dc;--blue2:#7f9bff;--pale:#b9c6ff;--white:#f4f6ff;--mute:#98a4d8;--cyan:#7de0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#02051a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* --u = 1% of the certificate width, so everything scales together */
+.cert{
+  --u:calc(min(100vw - 48px,1123px)/100);
+  position:relative;flex:none;overflow:hidden;
+  width:calc(var(--u)*100);height:calc(var(--u)*70.707);
+  border-radius:calc(var(--u)*1.4);
+  background:var(--navy) url(/images/cert-bg.jpg) center/100% 100% no-repeat;
+  color:var(--white);font-family:'Figtree',sans-serif;
+}
+.cert>*{position:absolute}
+
+.logo-l{left:calc(var(--u)*5.2);top:calc(var(--u)*3);width:calc(var(--u)*8);height:calc(var(--u)*8)}
+.logo-l img{display:block;width:100%;height:100%;object-fit:contain}
+
+.sponsor{top:calc(var(--u)*3.4);left:50%;transform:translateX(-50%);text-align:center}
+.sponsor small{display:block;font-weight:700;font-size:calc(var(--u)*1);letter-spacing:.1em;color:var(--pale)}
+.sponsor img{display:block;height:calc(var(--u)*4.2);width:auto;margin:calc(var(--u)*.9) auto 0;filter:brightness(0) invert(1)}
+
+.logo-r{right:calc(var(--u)*5.2);top:calc(var(--u)*1.8)}
+.logo-r img{display:block;height:calc(var(--u)*11.5);width:auto;filter:brightness(0) invert(1)}
+
+.head{right:calc(var(--u)*6);top:calc(var(--u)*15.4);text-align:right}
+.head h1{font-family:'Syne',sans-serif;font-weight:800;font-size:calc(var(--u)*7.3);line-height:1;letter-spacing:-.04em;color:var(--blue2)}
+.head h2{margin-top:calc(var(--u)*.9);font-family:'Syne',sans-serif;font-weight:800;font-size:calc(var(--u)*5.05);line-height:1;letter-spacing:-.035em;color:#fff}
+.presented{display:inline-block;margin-top:calc(var(--u)*2.2);padding:calc(var(--u)*.55) calc(var(--u)*1.8);border-radius:calc(var(--u)*.4);background:var(--blue);font-family:'Syne',sans-serif;font-weight:700;font-size:calc(var(--u)*1.9);color:#fff}
+
+.name{right:calc(var(--u)*6);top:calc(var(--u)*35.2);width:calc(var(--u)*60);height:calc(var(--u)*5.4);border-bottom:2px solid rgba(185,198,255,.6);display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:calc(var(--u)*.5)}
+.name span{font-family:'Syne',sans-serif;font-weight:800;font-size:calc(var(--u)*var(--k,3.8));line-height:1.1;color:#fff;white-space:nowrap}
+.from{right:calc(var(--u)*6);top:calc(var(--u)*41.2);font-weight:600;font-size:calc(var(--u)*1.5);letter-spacing:.02em;color:var(--pale)}
+
+.stmt{right:calc(var(--u)*6);top:calc(var(--u)*44.6);max-width:calc(var(--u)*86);text-align:right;font-family:'Syne',sans-serif;font-weight:700;font-size:calc(var(--u)*2);line-height:1.75}
+.stmt b{color:var(--cyan);font-weight:800}
+
+.sig{bottom:calc(var(--u)*3.4);width:calc(var(--u)*28);text-align:center}
+.sig .l{position:relative;height:calc(var(--u)*6.6);width:calc(var(--u)*24);margin:0 auto;border-bottom:calc(var(--u)*.2) solid #6f8bff}
+.sig .l img{position:absolute;left:50%;bottom:calc(var(--u)*.5);transform:translateX(-50%);height:calc(var(--u)*6);max-width:calc(var(--u)*22);object-fit:contain;filter:brightness(0) invert(1)}
+.sig .n{display:block;height:calc(var(--u)*1.9);margin-top:calc(var(--u)*.9);font-family:'Syne',sans-serif;font-weight:700;font-size:calc(var(--u)*1.5);line-height:1.3}
+.sig b{display:block;font-family:'Syne',sans-serif;font-weight:700;font-size:calc(var(--u)*1.45);line-height:1.3;color:var(--pale)}
+.sig.a{left:calc(var(--u)*9)}.sig.b{right:calc(var(--u)*9)}
+
+.y35{left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);height:calc(var(--u)*6.4);width:auto;filter:brightness(0) invert(1)}
+.auto{left:0;right:0;bottom:calc(var(--u)*1.1);text-align:center;font-weight:500;font-size:calc(var(--u)*.85);letter-spacing:.05em;color:var(--mute)}
+
+/* print: exact A4 landscape, one certificate per page */
+@page{size:297mm 210mm;margin:0}
+@media print{
+  html,body{background:#050b24!important;margin:0;padding:0}
+  .cert{--u:2.97mm;width:297mm;height:210mm;border-radius:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cert:last-child{break-after:auto;page-break-after:auto}
+}

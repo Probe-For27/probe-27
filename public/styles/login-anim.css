@@ -1,0 +1,8 @@
+/* ---------- Login page: form left, globe -> logo animation right ---------- */
+#out{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.out-r{position:relative;width:100%;max-width:560px;aspect-ratio:1;justify-self:end}
+.out-r canvas{display:block;width:100%;height:100%;cursor:pointer}
+@media(max-width:900px){
+  #out{grid-template-columns:minmax(0,1fr)}
+  .out-r{display:none}   /* hidden on phones/tablets so the login stays fast and focused */
+}
