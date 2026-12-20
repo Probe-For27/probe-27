@@ -1,0 +1,43 @@
+services:
+  app:
+    image: ${APP_NAME}
+    container_name: ${APP_NAME}
+    restart: always
+    build:
+      context: .
+      target: prod
+    ports:
+      - "${PORT}:${PORT}"
+    env_file: .env
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:8.0
+    container_name: ${APP_NAME}-mongo
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: ${APP_NAME}-mongo-express
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "127.0.0.1:${ME_PORT}:8081"
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
+      ME_CONFIG_BASICAUTH_USERNAME: ${ME_USER}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD}
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017
+      ME_CONFIG_SITE_BASEURL: ${ME_BASE:-/}
+
+volumes:
+  mongo_data:

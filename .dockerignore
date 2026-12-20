@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Production dependencies
+.next
+
+# Development files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Testing directories
+coverage
+
+# Docker related
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Documentation and README files
+README.md
+
+# Temporary files
+tmp/
+temp/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# pnpm lock file (we want to copy it)
+package-lock.json

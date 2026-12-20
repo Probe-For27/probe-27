@@ -634,7 +634,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
               <p className="sub">
                 {/#register$/.test(nextUrl)
                   ? 'Sign in or create an account to continue with your registration.'
-                  : 'Sign in with Google, or use your personal/college email.'}
+                  : 'Sign in with your personal or college email.'}
               </p>
 
               {googleEnabled && (

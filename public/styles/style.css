@@ -1,13 +1,9 @@
-@font-face{font-family:'Cera Pro';src:url('/fonts/cera-pro-font/CeraPro-Light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}
-@font-face{font-family:'Cera Pro';src:url('/fonts/cera-pro-font/CeraPro-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Cera Pro';src:url('/fonts/cera-pro-font/CeraPro-Medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Cera Pro';src:url('/fonts/cera-pro-font/CeraPro-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Cera Pro';src:url('/fonts/cera-pro-font/CeraPro-Black.otf') format('opentype');font-weight:900;font-style:normal;font-display:swap}
+/* Using Google Fonts directly - no local files needed */
 
-:root{--head:'Cera Pro','Cera Pro',Figtree,sans-serif;--navy:#050b24;--ink:#0a1236;--q:#3253dc;--q2:#6f8bff;--q3:#b9c6ff;--white:#f4f6ff;--mute:#98a4d8;--line:rgba(185,198,255,.14)}
+:root{--head:'Inter','Figtree',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica,Arial,sans-serif;--navy:#050b24;--ink:#0a1236;--q:#3253dc;--q2:#6f8bff;--q3:#b9c6ff;--white:#f4f6ff;--mute:#98a4d8;--line:rgba(185,198,255,.14)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--navy);color:var(--white);font:400 17px/1.65 'Cera Pro',Figtree,system-ui,sans-serif;overflow-x:hidden}
+body{background:var(--navy);color:var(--white);font:400 17px/1.65 var(--head),system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica,Arial,sans-serifserif;overflow-x:hidden}
 h1,h2,h3,.disp{font-family:var(--head);letter-spacing:-.03em;line-height:1}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--q2);outline-offset:3px}
