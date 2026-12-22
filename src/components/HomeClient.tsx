@@ -905,55 +905,19 @@ export function HomeClient() {
         <canvas id="c" ref={globeRef} aria-hidden="true" />
         <canvas id="rain" ref={rainRef} aria-hidden="true" />
 
-        <div
-          className={`tick${tickPaused ? " paused" : ""}`}
-          id="updates"
-          ref={tickRef}
-          role="region"
-          aria-label="Latest updates"
-        >
-          <span className="tick-l">
-            <i />
-            Latest Updates
-          </span>
-          <div className="tick-v">
-            <div className="tick-t" id="updTrack" ref={trackRef}>
-              {[0, 1].map((dup) => (
-                <div key={dup} aria-hidden={dup === 1 ? true : undefined}>
-                  {UPDATES.map((u) => (
-                    <Link
-                      key={u.text}
-                      data-kind={u.kind}
-                      href={u.href}
-                      tabIndex={dup === 1 ? -1 : undefined}
-                    >
-                      <span className="tag">{u.tag}</span>
-                      <span className="txt">{u.text}</span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-          <button
-            className="tick-b"
-            type="button"
-            id="updBtn"
-            aria-pressed={tickPaused}
-            aria-label={tickPaused ? "Play updates" : "Pause updates"}
-            onClick={() => setTickPaused((p) => !p)}
-          />
-        </div>
+        
 
         <div className="hx-stage">
           <div className="spons">
-            <small>Title sponsor </small>
+            
             <img
               src="/images/Qualcomm-Logo.png"
               width={900}
               height={210}
               alt="Qualcomm"
             />
+
+            <small className="  "></small>
           </div>
           <h2 className="hx-title" aria-label="NXT GEN Silicon, PROBE 2027">
             <span className="hx-l">
