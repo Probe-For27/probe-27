@@ -961,7 +961,7 @@ export function HomeClient() {
         </div>
       </div>
 
-      <section className="st-sec  border-4 border-red-50" id="stats">
+      <section className="st-sec " id="stats">
         <div className="wrap">
           <div className="st-head rv">
             <h2>PROBE 2026 at a Glance</h2>
@@ -974,43 +974,58 @@ export function HomeClient() {
           </div>
 
           <div className="stats rv " ref={statsRef}>
-            <div>
-              <b data-n="14">0</b>
-              <span>Events and workshops</span>
-            </div>
-            <div>
-              <b data-n="2100">0</b>
-              <span>Participants</span>
-            </div>
-            <div>
-              <b data-n="47">0</b>
-              <span>Colleges</span>
-            </div>
-            <div>
-              <b data-n="5">0</b>
-              <span>Lakh prize pool (₹)</span>
+            {[
+              { n: "14", label: "Events and workshops", img: "/images/n5.png" },
+              { n: "2100", label: "Participants", img: "/images/n1.png" },
+              { n: "47", label: "Colleges", img: "/images/n2.png" },
+              { n: "5", label: "Lakh prize pool (₹)", img: "/images/n3.png" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="group h-[200px] sm:h-[220px] min-h-0 p-0 border-0 bg-transparent rounded-[34px] [perspective:1200px]"
+              >
+                <div className="relative w-full h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+                  <div className="absolute inset-0 flex flex-col justify-center gap-3.5 px-7 py-6 rounded-[34px] border border-[rgba(111,139,255,0.22)] bg-[linear-gradient(160deg,rgba(24,36,110,0.55),rgba(10,16,52,0.7))] [backface-visibility:hidden]">
+                    <b data-n={item.n}>0</b>
+                    <span>{item.label}</span>
+                  </div>
+                  <div className="absolute inset-0 rounded-[34px] overflow-hidden border border-[rgba(111,139,255,0.45)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                    <img
+                      src={item.img}
+                      alt={item.label}
+                      className="w-full h-full object-cover block"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="w-full flex justify-center items-center mt-12">
+            <div
+              className="count w-full max-w-[1060px] h-auto min-h-[210px] sm:min-h-[260px] px-4 sm:px-10 py-10 sm:py-14 mt-0"
+              id="count"
+              aria-label="Time until the symposium starts"
+            >
+              {[
+                ["Days", countdown.d],
+                ["Hours", countdown.h],
+                ["Minutes", countdown.m],
+                ["Seconds", countdown.s],
+              ].map(([label, val]) => (
+                <div key={label} className="px-2 sm:px-5">
+                  <b
+                    data-g={"8".repeat(val.length)}
+                    className="text-[clamp(32px,6vw,78px)] leading-none"
+                  >
+                    {val}
+                  </b>
+                  <small className="text-[12px] sm:text-[16px] mt-3 sm:mt-4">
+                    {label}
+                  </small>
+                </div>
+              ))}
             </div>
           </div>
-          <div className=" h-3/4  flex justify-center align-center border-4 border-red-50  ">
-
-          <div
-          className="count   "
-          id="count"
-          aria-label="Time until the symposium starts"
-        >
-          {[
-            ["Days", countdown.d],
-            ["Hours", countdown.h],
-            ["Minutes", countdown.m],
-            ["Seconds", countdown.s],
-          ].map(([label, val]) => (
-            <div key={label}>
-              <b data-g={"8".repeat(val.length)}>{val}</b>
-              <small>{label}</small>
-            </div>
-          ))}
-        </div>
-        </div>
         </div>
       </section>
 
