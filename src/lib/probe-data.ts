@@ -263,9 +263,20 @@ export const CLOSED_CHIPS: Record<string, string> = {
   Hackathon: 'Opens soon',
 };
 
+export const SAMPLE_EVENT_URL =
+  'https://unstop.com/o/1O3HnTR?lb=usefC3CH&utm_medium=Share&utm_source=markeece8909&utm_campaign=Events';
+
+/** External Unstop registration links for events. Replace each with the real event link. */
+export const EVENT_URLS: Record<string, string> = {
+  'Logic Works': SAMPLE_EVENT_URL,
+  'Simu Rush': SAMPLE_EVENT_URL,
+  'Inference Chain': SAMPLE_EVENT_URL,
+  'League of Logic': SAMPLE_EVENT_URL,
+  'Build N Blind': SAMPLE_EVENT_URL,
+  Hackathon: SAMPLE_EVENT_URL,
+};
+
 export const WIDGETS: Record<string, string> = {
-  'Logic Works':
-    '<iframe src="https://konfhub.com/widget/id/c208daa7-0724-4de9-9f6e-20d2d6e6ad24" id="konfhub-widget" title="Register for Qualcomm hackathon" width="100%" height="500" allow="payment"></iframe>',
   ...Object.fromEntries(WORKSHOPS.filter((w) => w.widget).map((w) => [w.name, w.widget!])),
 };
 

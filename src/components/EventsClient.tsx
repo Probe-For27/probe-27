@@ -7,11 +7,9 @@ import {
   EVENTS_DATA,
   COORDINATORS,
   CLOSED_EVENTS,
+  EVENT_URLS,
   WIDGETS,
-  PERKS,
-  PRIZES,
   RULES,
-  MODE,
 } from '@/lib/probe-data';
 import { prefillKonfhubWidget } from '@/lib/konfhub';
 
@@ -34,25 +32,8 @@ const ICON_MAP: Record<string, string> = {
 
 export function EventsClient() {
   const { data: session } = useSession();
-  const [counts, setCounts] = useState<Record<string, { n: number; cap: number }> | null>(null);
   const [widgetName, setWidgetName] = useState<string | null>(null);
   const dlgRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const pull = () => {
-      fetch('/api/counts', { cache: 'no-store' })
-        .then((r) => r.json())
-        .then((j) => {
-          if (j?.ok && j.counts) setCounts(j.counts);
-        })
-        .catch(() => {});
-    };
-    pull();
-    const id = setInterval(() => {
-      if (!document.hidden) pull();
-    }, 30000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const d = dlgRef.current;
@@ -92,11 +73,8 @@ export function EventsClient() {
               const name = e[1];
               const isGold = name === 'Hackathon';
               const closed = CLOSED_EVENTS[name];
+              const regUrl = EVENT_URLS[name];
               const hasWidget = Boolean(WIDGETS[name]);
-              const seat = counts?.[name];
-              const left = seat ? Math.max(0, seat.cap - seat.n) : 0;
-              const full = Boolean(seat && left === 0);
-              const low = Boolean(seat && !full && left <= Math.max(5, Math.ceil(seat.cap * 0.1)));
 
               return (
                 <article
@@ -111,37 +89,26 @@ export function EventsClient() {
                     <span className={`date${e[2] === 'Date TBA' ? ' tba' : ''}`}>{e[2]}</span>
                   </div>
                   <em>Event{e[3] ? ` · ${e[3]}` : ''}</em>
-                  <h3>{name}</h3>
+                  <h3 className="text-[clamp(28px,2.8vw,40px)] leading-[1.08] font-bold my-3">
+                    {name}
+                  </h3>
                   <p>{e[4]}</p>
-                  <div className="wm">
-                    <span>Free entry</span>
-                    <span>Mode: {MODE[name] || 'Offline'}</span>
-                    {PERKS[name] ? (
-                      <span>{PERKS[name]}</span>
-                    ) : (
-                      <>
-                        <span>{PRIZES[name] ? `Cash prize: ${PRIZES[name]}` : 'Cash prizes'}</span>
-                        <span>Hampers and goodies</span>
-                      </>
-                    )}
-                  </div>
-                  <div className="ev-foot">
-                    {!closed && !hasWidget && (
-                      <div className={`seats${!seat ? ' wait' : full ? ' full' : low ? ' low' : ''}`} aria-live="polite">
-                        <div className="seats-t">
-                          <span>{seat ? `${seat.n} / ${seat.cap} registered` : 'Checking seats…'}</span>
-                          {seat && <b className="seats-s">{full ? 'Full' : low ? `${left} left` : 'Open'}</b>}
-                        </div>
-                        <div className="seats-bar">
-                          <i style={seat ? ({ '--p': Math.min(1, seat.n / seat.cap) } as React.CSSProperties) : undefined} />
-                        </div>
-                      </div>
-                    )}
+                  <div className="ev-foot pt-6">
                     <div className="ev-act">
                       {closed ? (
                         <span className="btn sm off" role="link" aria-disabled="true">
                           {closed}
                         </span>
+                      ) : regUrl ? (
+                        <a
+                          className="btn sm"
+                          href={regUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Register for ${name} on Unstop`}
+                        >
+                          Register
+                        </a>
                       ) : hasWidget ? (
                         <button
                           type="button"
@@ -151,10 +118,6 @@ export function EventsClient() {
                         >
                           Register
                         </button>
-                      ) : full ? (
-                        <span className="btn sm off" aria-disabled="true">
-                          Full
-                        </span>
                       ) : (
                         <Link className="btn sm" href={`/?event=${encodeURIComponent(name)}#register`} aria-label={`Register for ${name}`}>
                           Register
