@@ -917,48 +917,40 @@ export function HomeClient() {
               alt="Qualcomm"
             />
 
-            <small className="  "></small>
+            <small className=" p-1  "></small>
           </div>
-          <h2 className="hx-title" aria-label="NXT GEN Silicon, PROBE 2027">
-            <span className="hx-l">
-              <i>NXT GEN</i>
+          <h2 className="hx-title  " aria-label=" PROBE 2027">
+            <span className="hx-l md:text-8xl ">
+              <i>PROBE</i>
             </span>
-            <span className="hx-l">
-              <i>SILICON</i>
+            <span className="hx-l md:text-8xl">
+              <i>27</i>
             </span>
           </h2>
         </div>
 
-        <p className="lead">
+
+        <div className="Theme ">
+          <div className="spons">
+
+          </div>
+          <h2 className="hx-title  " aria-label=" PROBE 2027">
+            <span className="hx-l  ">
+              <i>SILICON</i>
+            </span>
+            <span className="hx-l">
+              <i>VALLEY</i>
+            </span>
+          </h2>
+        </div>
+
+        <p className="lead pt-5">
           Compete, build and learn alongside the next generation of engineers,
           with hands-on workshops, national-level contests and talks from
           industry leaders.
         </p>
-        <div className="cta">
-          <a className="btn" href="#register" data-mag="">
-            Register now
-          </a>
-          <a className="btn ghost" href="#allevents" data-mag="">
-            Explore events
-          </a>
-        </div>
-        <div
-          className="count"
-          id="count"
-          aria-label="Time until the symposium starts"
-        >
-          {[
-            ["Days", countdown.d],
-            ["Hours", countdown.h],
-            ["Minutes", countdown.m],
-            ["Seconds", countdown.s],
-          ].map(([label, val]) => (
-            <div key={label}>
-              <b data-g={"8".repeat(val.length)}>{val}</b>
-              <small>{label}</small>
-            </div>
-          ))}
-        </div>
+        
+        
       </header>
 
       <div className="marq" aria-hidden="true">
@@ -969,16 +961,19 @@ export function HomeClient() {
         </div>
       </div>
 
-      <section className="st-sec" id="stats">
+      <section className="st-sec  border-4 border-red-50" id="stats">
         <div className="wrap">
           <div className="st-head rv">
             <h2>PROBE 2026 at a Glance</h2>
+
+            
             <p>
               The numbers from our previous edition, and what we are building on
               for 2027.
             </p>
           </div>
-          <div className="stats rv" ref={statsRef}>
+
+          <div className="stats rv " ref={statsRef}>
             <div>
               <b data-n="14">0</b>
               <span>Events and workshops</span>
@@ -996,6 +991,26 @@ export function HomeClient() {
               <span>Lakh prize pool (₹)</span>
             </div>
           </div>
+          <div className=" h-3/4  flex justify-center align-center border-4 border-red-50  ">
+
+          <div
+          className="count   "
+          id="count"
+          aria-label="Time until the symposium starts"
+        >
+          {[
+            ["Days", countdown.d],
+            ["Hours", countdown.h],
+            ["Minutes", countdown.m],
+            ["Seconds", countdown.s],
+          ].map(([label, val]) => (
+            <div key={label}>
+              <b data-g={"8".repeat(val.length)}>{val}</b>
+              <small>{label}</small>
+            </div>
+          ))}
+        </div>
+        </div>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { AuthProvider } from '@/components/AuthProvider';
+import './globals.css';
 
 export const viewport: Viewport = {
   width: 'device-width',
