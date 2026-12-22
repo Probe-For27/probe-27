@@ -1,100 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import {
-  EVENTS_DATA,
+  WORKSHOPS,
   COORDINATORS,
   COMBOS,
   WIMG,
-  WINFO,
   CO_LOGO,
-  MODE,
-  isCo,
-  priceOf,
   sumOf,
+  type WorkshopItem,
 } from '@/lib/probe-data';
-
-const LOW = 0.1;
-
-function SeatMeter({ seat }: { seat?: { n: number; cap: number } }) {
-  if (!seat) {
-    return (
-      <div className="seats wait" aria-live="polite">
-        <div className="seats-t">
-          <span>Checking seats…</span>
-        </div>
-        <div className="seats-bar">
-          <i />
-        </div>
-      </div>
-    );
-  }
-  const left = Math.max(0, seat.cap - seat.n);
-  const full = left === 0;
-  const low = left > 0 && left <= Math.max(5, Math.ceil(seat.cap * LOW));
-  const p = Math.min(1, seat.n / seat.cap);
-  return (
-    <div className={`seats${full ? ' full' : low ? ' low' : ''}`} aria-live="polite">
-      <div className="seats-t">
-        <span>{`${seat.n} / ${seat.cap} registered`}</span>
-        <b className="seats-s">{full ? 'Full' : low ? `${left} left` : 'Open'}</b>
-      </div>
-      <div className="seats-bar">
-        <i style={{ '--p': p } as React.CSSProperties} />
-      </div>
-    </div>
-  );
-}
-
-function ComboSeatMeter({ pick, counts }: { pick: string[]; counts: Record<string, { n: number; cap: number }> | null }) {
-  if (!counts) {
-    return (
-      <div className="seats wait" aria-live="polite">
-        <div className="seats-t">
-          <span>Checking seats…</span>
-        </div>
-        <div className="seats-bar">
-          <i />
-        </div>
-      </div>
-    );
-  }
-  const list = pick.map((n) => {
-    const raw = counts[n];
-    if (!raw) return null;
-    const left = Math.max(0, raw.cap - raw.n);
-    return {
-      n,
-      left,
-      p: Math.min(1, raw.n / raw.cap),
-      full: left === 0,
-      low: left > 0 && left <= Math.max(5, Math.ceil(raw.cap * LOW)),
-    };
-  });
-  if (list.some((x) => !x)) return null;
-  const valid = list as NonNullable<(typeof list)[number]>[];
-  const tight = valid.reduce((a, b) => (b.left < a.left ? b : a));
-  const full = valid.some((x) => x.full);
-  const low = !full && valid.some((x) => x.low);
-  const p = Math.max(...valid.map((x) => x.p));
-
-  return (
-    <div className={`seats${full ? ' full' : low ? ' low' : ''}`} aria-live="polite">
-      <div className="seats-t">
-        <span>
-          {full
-            ? `Sold out: ${valid.filter((x) => x.full).map((x) => x.n).join(', ')}`
-            : `${tight.left}${tight.left === 1 ? ' combo seat' : ' combo seats'} left${low ? ' · limited by ' + tight.n : ''}`}
-        </span>
-        <b className="seats-s">{full ? 'Full' : low ? 'Filling fast' : 'Open'}</b>
-      </div>
-      <div className="seats-bar">
-        <i style={{ '--p': p } as React.CSSProperties} />
-      </div>
-    </div>
-  );
-}
+import { prefillKonfhubWidget } from '@/lib/konfhub';
 
 function trimLogo(img: HTMLImageElement) {
   if (img.dataset.t) return;
@@ -130,42 +48,41 @@ function trimLogo(img: HTMLImageElement) {
 }
 
 export function WorkshopsClient() {
-  const [counts, setCounts] = useState<Record<string, { n: number; cap: number }> | null>(null);
-  const [tab, setTab] = useState<'company' | 'student' | 'combos'>('company');
+  const { data: session } = useSession();
+  const [tab, setTab] = useState<'workshops' | 'combos'>('workshops');
+  const [widgetModal, setWidgetModal] = useState<{ title: string; html: string } | null>(null);
+  const dlgRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const pull = () => {
-      fetch('/api/counts', { cache: 'no-store' })
-        .then((r) => r.json())
-        .then((j) => {
-          if (j?.ok && j.counts) setCounts(j.counts);
-        })
-        .catch(() => {});
-    };
-    pull();
-    const id = setInterval(() => {
-      if (!document.hidden) pull();
-    }, 30000);
-    return () => clearInterval(id);
-  }, []);
+    const d = dlgRef.current;
+    if (!d) return;
+    if (widgetModal) {
+      if (!d.open) d.showModal();
+      requestAnimationFrame(() => d.classList.add('on'));
+    }
+  }, [widgetModal]);
 
-  const items = EVENTS_DATA.filter((e) => e[0] === 'work');
-  const ind = items.filter(isCo);
-  const stu = items.filter((e) => !isCo(e));
+  const closeWidget = () => {
+    const d = dlgRef.current;
+    if (d) {
+      d.classList.remove('on');
+      setTimeout(() => {
+        if (d.open) d.close();
+        setWidgetModal(null);
+      }, 250);
+    } else {
+      setWidgetModal(null);
+    }
+  };
 
-  const renderCard = (e: typeof EVENTS_DATA[number], i: number) => {
-    const name = e[1];
-    const w = WINFO[name];
-    const co = isCo(e);
-    const coName = co ? e[3].slice(5) : '';
-    const seat = counts?.[name];
-    const full = Boolean(seat && seat.n >= seat.cap);
+  const renderCard = (w: WorkshopItem, i: number) => {
+    const coName = w.partner || '';
 
     return (
-      <article key={name} className="card wk wc rv" style={{ '--d': `${(i % 3) * 0.08}s` } as React.CSSProperties}>
+      <article key={w.name} className="card wk wc rv" style={{ '--d': `${(i % 3) * 0.08}s` } as React.CSSProperties}>
         <div className="wk-img">
-          <img src={WIMG[name] || ''} alt={`${name} workshop`} loading="lazy" />
-          {co ? (
+          <img src={w.image} alt={`${w.name} workshop`} loading="lazy" />
+          {coName ? (
             <span className={`wk-by co${CO_LOGO[coName] ? ' lg' : ''}`}>
               {CO_LOGO[coName] ? (
                 <img
@@ -178,13 +95,13 @@ export function WorkshopsClient() {
                 `Conducted by ${coName}`
               )}
             </span>
-          ) : (
-            <span className="wk-by st">Student-led{e[3] ? ` · ${e[3]}` : ''}</span>
-          )}
+          ) : w.tag ? (
+            <span className="wk-by st">{w.tag}</span>
+          ) : null}
         </div>
         <div className="wk-body">
-          <h3>{name}</h3>
-          <p className="wc-desc">{w?.about || e[4]}</p>
+          <h3>{w.name}</h3>
+          <p className="wc-desc">{w.about || w.summary}</p>
           <div className="wc-tiles">
             <div className="wc-tile">
               <span>
@@ -194,7 +111,7 @@ export function WorkshopsClient() {
                 </svg>
                 Date
               </span>
-              <b>{e[2]}</b>
+              <b>{w.date}</b>
             </div>
             <div className="wc-tile">
               <span>
@@ -204,7 +121,7 @@ export function WorkshopsClient() {
                 </svg>
                 Time
               </span>
-              <b>{w?.time || 'TBA'}</b>
+              <b>{w.time || 'TBA'}</b>
             </div>
             <div className="wc-tile">
               <span>
@@ -214,7 +131,7 @@ export function WorkshopsClient() {
                 </svg>
                 Venue
               </span>
-              <b>{w?.venue || 'TBA'}</b>
+              <b>{w.venue || 'TBA'}</b>
             </div>
             <div className="wc-tile">
               <span>
@@ -224,21 +141,25 @@ export function WorkshopsClient() {
                 </svg>
                 Mode
               </span>
-              <b>{MODE[name] || 'Offline'}</b>
+              <b>{w.mode || 'Offline'}</b>
             </div>
           </div>
           <div className="wc-foot">
-            <SeatMeter seat={seat} />
             <div className="wc-row">
               <div className="wc-price">
-                <b>₹{priceOf(name)}/-</b>
+                <b>₹{w.price}/-</b>
               </div>
-              {full ? (
-                <span className="btn sm off" aria-disabled="true">
-                  Full
-                </span>
+              {w.widget ? (
+                <button
+                  type="button"
+                  className="btn sm"
+                  aria-label={`Register for ${w.name}`}
+                  onClick={() => setWidgetModal({ title: w.name, html: w.widget! })}
+                >
+                  Register
+                </button>
               ) : (
-                <Link className="btn sm" href={`/?event=${encodeURIComponent(name)}#register`} aria-label={`Register for ${name}`}>
+                <Link className="btn sm" href={`/?event=${encodeURIComponent(w.name)}#register`} aria-label={`Register for ${w.name}`}>
                   Register
                 </Link>
               )}
@@ -256,16 +177,13 @@ export function WorkshopsClient() {
         <div className="wrap">
           <h2 className="rv">Workshops</h2>
           <p className="sub rv">
-            Six hands-on workshops: Three by Industry partners and Three led by Students.
+            {WORKSHOPS.length} hands-on workshops designed to build real-world skills.
             <br /> Active participants win rewards worth 1L+ and company goodies.
           </p>
 
           <nav className="wk-tabs" aria-label="Workshop sections">
-            <a href="#company" className={tab === 'company' ? 'on' : ''} onClick={() => setTab('company')}>
-              Company Run<span>{ind.length}</span>
-            </a>
-            <a href="#student" className={tab === 'student' ? 'on' : ''} onClick={() => setTab('student')}>
-              Student Run<span>{stu.length}</span>
+            <a href="#workshops" className={tab === 'workshops' ? 'on' : ''} onClick={() => setTab('workshops')}>
+              Workshops<span>{WORKSHOPS.length}</span>
             </a>
             <a href="#combos" className={tab === 'combos' ? 'on' : ''} onClick={() => setTab('combos')}>
               Combos<span>{COMBOS.length}</span>
@@ -273,14 +191,10 @@ export function WorkshopsClient() {
           </nav>
 
           <div className="grid" data-list="work">
-            <h3 className="wk-h" id="company">
-              Company workshops<small>Conducted by our company partners</small>
+            <h3 className="wk-h" id="workshops">
+              Workshops
             </h3>
-            {ind.map(renderCard)}
-            <h3 className="wk-h" id="student">
-              Student-run workshops<small>Led by students, for students</small>
-            </h3>
-            {stu.map(renderCard)}
+            {WORKSHOPS.map(renderCard)}
           </div>
 
           <div className="combo-sec" id="combos">
@@ -292,7 +206,6 @@ export function WorkshopsClient() {
               {COMBOS.map((c, i) => {
                 const full = sumOf(c.pick);
                 const best = c.pick.length === 3;
-                const soldOut = Boolean(counts && c.pick.some((p) => counts[p] && counts[p].n >= counts[p].cap));
                 return (
                   <article key={c.name} className={`card cmb rv${best ? ' best' : ''}`} style={{ '--d': `${(i % 4) * 0.08}s` } as React.CSSProperties}>
                     <h3>
@@ -301,7 +214,7 @@ export function WorkshopsClient() {
                     </h3>
                     <ul className="combo-w">
                       {c.pick.map((p) => (
-                        <li key={p} data-w={p} className={counts?.[p] && counts[p].n >= counts[p].cap ? 'full' : undefined}>
+                        <li key={p} data-w={p}>
                           <img src={WIMG[p] || ''} alt="" loading="lazy" />
                           <span>{p}</span>
                         </li>
@@ -312,11 +225,15 @@ export function WorkshopsClient() {
                       <s>₹{full}</s>
                       <span className="cmb-save">Save ₹{full - c.price}</span>
                     </div>
-                    <ComboSeatMeter pick={c.pick} counts={counts} />
-                    {soldOut ? (
-                      <span className="btn sm off" aria-disabled="true">
-                        Sold out
-                      </span>
+                    {c.widget ? (
+                      <button
+                        type="button"
+                        className="btn sm"
+                        aria-label={`Register for the ${c.name} combo`}
+                        onClick={() => setWidgetModal({ title: `${c.name} combo`, html: c.widget! })}
+                      >
+                        Register for combo
+                      </button>
                     ) : (
                       <Link className="btn sm" href={`/?combo=${encodeURIComponent(c.name)}#register`} aria-label={`Register for the ${c.name} combo`}>
                         Register for combo
@@ -344,6 +261,35 @@ export function WorkshopsClient() {
           </div>
         </div>
       </section>
+
+      {widgetModal && (
+        <dialog
+          ref={dlgRef}
+          className="wel reg-dlg"
+          aria-labelledby="wkRegDlgT"
+          onClick={(e) => {
+            if (e.target === dlgRef.current) closeWidget();
+          }}
+          onCancel={(e) => {
+            e.preventDefault();
+            closeWidget();
+          }}
+        >
+          <button className="wel-x" type="button" aria-label="Close registration" onClick={closeWidget}>
+            &times;
+          </button>
+          <h2 id="wkRegDlgT">Register · {widgetModal.title}</h2>
+          <div
+            className="reg-dlg-body"
+            dangerouslySetInnerHTML={{
+              __html: prefillKonfhubWidget(widgetModal.html, {
+                name: session?.user?.name,
+                email: session?.user?.email,
+              }),
+            }}
+          />
+        </dialog>
+      )}
     </>
   );
 }

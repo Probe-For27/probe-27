@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import {
   EVENTS_DATA,
   COORDINATORS,
@@ -12,6 +13,7 @@ import {
   RULES,
   MODE,
 } from '@/lib/probe-data';
+import { prefillKonfhubWidget } from '@/lib/konfhub';
 
 const IC: Record<string, string> = {
   logic: '<path d="M4 6h6a6 6 0 0 1 0 12H4z"/><path d="M2 9h2M2 15h2M16 12h4"/>',
@@ -31,6 +33,7 @@ const ICON_MAP: Record<string, string> = {
 };
 
 export function EventsClient() {
+  const { data: session } = useSession();
   const [counts, setCounts] = useState<Record<string, { n: number; cap: number }> | null>(null);
   const [widgetName, setWidgetName] = useState<string | null>(null);
   const dlgRef = useRef<HTMLDialogElement>(null);
@@ -242,7 +245,15 @@ export function EventsClient() {
             &times;
           </button>
           <h2 id="regDlgT">Register · {widgetName}</h2>
-          <div className="reg-dlg-body" dangerouslySetInnerHTML={{ __html: WIDGETS[widgetName] || '' }} />
+          <div
+            className="reg-dlg-body"
+            dangerouslySetInnerHTML={{
+              __html: prefillKonfhubWidget(WIDGETS[widgetName] || '', {
+                name: session?.user?.name,
+                email: session?.user?.email,
+              }),
+            }}
+          />
         </dialog>
       )}
     </>

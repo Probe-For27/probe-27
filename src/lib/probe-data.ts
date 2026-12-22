@@ -1,18 +1,165 @@
 export type EventTuple = [kind: 'event' | 'work', name: string, date: string, tag: string, desc: string];
 
+export interface WorkshopItem {
+  name: string;
+  date: string;
+  time: string;
+  venue: string;
+  mode?: string;
+  price: number;
+  tag?: string;
+  partner?: string;
+  image: string;
+  summary: string;
+  about: string;
+  learn: string[];
+  slots?: string[];
+  /** Paste the full KonfHub <iframe> embed snippet here */
+  widget?: string;
+}
+
+const SAMPLE_WORKSHOP_WIDGET =
+  '<iframe src="https://konfhub.com/widget/id/4f8fcc86-4451-4aaf-9e99-4929bc8565d2?name=John+Doe&email_id=sirshivam25@gmail.com" id="konfhub-widget" title="Register for TEST 1" width="100%" height="500" allow="payment"></iframe>';
+
+/**
+ * Single source of truth for all workshops.
+ * To add a new workshop, duplicate one entry below and paste its KonfHub <iframe> in `widget`.
+ */
+export const WORKSHOPS: WorkshopItem[] = [
+  {
+    name: 'SoC Physical Implementation',
+    date: 'Feb 6',
+    time: '10:00 AM',
+    venue: 'Third i - Lotus Lab',
+    mode: 'Offline',
+    price: 359,
+    partner: 'Qualcomm',
+    image: '/images/n5.png',
+    summary: 'A hands-on session with Qualcomm on the physical implementation of an SoC.',
+    about:
+      'Take a design from netlist to layout and see the physical implementation flow an SoC goes through before it is manufactured.',
+    learn: [
+      'Floorplanning and power planning',
+      'Placement and clock tree synthesis',
+      'Routing and timing closure',
+      'Reading timing and congestion reports',
+    ],
+    slots: ['D1AM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Voager',
+    date: 'Feb 6, 7',
+    time: '10:00 AM',
+    venue: 'Orion G7',
+    mode: 'Offline',
+    price: 519,
+    tag: 'IoT',
+    image: '/images/n3.png',
+    summary: 'A hands-on IoT workshop held over two days.',
+    about: 'Build a connected device from scratch over two days, from reading sensors to sending data over the network.',
+    learn: [
+      'Interfacing sensors with a microcontroller',
+      'Wireless connectivity basics',
+      'Sending data to a dashboard',
+      'Debugging a working prototype',
+    ],
+    slots: ['D1PM', 'D2AM', 'D2PM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'System Verilog for Semiconductor Design',
+    date: 'Feb 7, 8',
+    time: '10:00 AM',
+    venue: 'Third i - Violet Lab',
+    mode: 'Offline',
+    price: 469,
+    partner: 'Synopsys',
+    image: '/images/n1.png',
+    summary: 'A hands-on SystemVerilog workshop with Synopsys, held over two days.',
+    about: 'Learn SystemVerilog for designing and verifying digital hardware, using tools from Synopsys.',
+    learn: [
+      'Writing synthesizable RTL',
+      'Testbenches and simulation',
+      'Assertions and coverage basics',
+      'Debugging with waveforms',
+    ],
+    slots: ['D2AM', 'D2PM', 'D3AM', 'D3PM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Face Fusion',
+    date: 'Feb 7',
+    time: '10:00 AM',
+    venue: 'Orion G9',
+    mode: 'Offline',
+    price: 259,
+    tag: 'Software',
+    image: '/images/n4.png',
+    summary: 'A hands-on software workshop.',
+    about: 'A hands-on software workshop where you build a working project in code, step by step.',
+    learn: [
+      'Project setup and tools',
+      'Building the core feature',
+      'Testing and improving the results',
+      'Presenting your finished project',
+    ],
+    slots: ['D2AM', 'D2PM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Formal Fundamentals with Jasper',
+    date: 'Feb 8',
+    time: '10:00 AM',
+    venue: 'Third i - Lotus Lab',
+    mode: 'Offline',
+    price: 419,
+    partner: 'Cadence',
+    image: '/images/n2.png',
+    summary: 'Learn the fundamentals of formal verification with Cadence Jasper.',
+    about:
+      'An introduction to formal verification: proving properties of a design instead of simulating test cases, with Cadence Jasper.',
+    learn: [
+      'What formal verification is and when to use it',
+      'Writing properties and assertions',
+      'Running Cadence Jasper',
+      'Reading proofs and counterexamples',
+    ],
+    slots: ['D3AM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Snake on Silicon',
+    date: 'Feb 8',
+    time: '10:00 AM',
+    venue: 'Orion G7',
+    mode: 'Offline',
+    price: 399,
+    tag: 'Core',
+    image: '/images/n6.png',
+    summary: 'A hands-on core electronics workshop.',
+    about: 'A core electronics workshop that brings a classic game to life on hardware.',
+    learn: [
+      'Digital logic building blocks',
+      'State machines',
+      'Driving inputs and a display',
+      'Putting it together and testing',
+    ],
+    slots: ['D3AM', 'D3PM'],
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+];
+
 export const EVENTS_DATA: EventTuple[] = [
   ['event', 'Logic Works', 'Jan 30', '', 'A PROBE’26 competition. Rules and format are on the PROBE website.'],
   ['event', 'Simu Rush', 'Jan 31', 'with my equation education', 'A PROBE’26 competition with my equation education. Rules and format are on the PROBE website.'],
   ['event', 'Inference Chain', 'Feb 1', '', 'A PROBE’26 competition. Rules and format are on the PROBE website.'],
-  ['work', 'SoC Physical Implementation', 'Feb 6', 'with Qualcomm', 'A hands-on session with Qualcomm on the physical implementation of an SoC.'],
-  ['work', 'Voager', 'Feb 6, 7', 'IoT', 'A hands-on IoT workshop held over two days.'],
-  ['work', 'System Verilog for Semiconductor Design', 'Feb 7, 8', 'with Synopsys', 'A hands-on SystemVerilog workshop with Synopsys, held over two days.'],
-  ['work', 'Face Fusion', 'Feb 7', 'Software', 'A hands-on software workshop.'],
   ['event', 'League of Logic', 'Feb 7', '', 'A PROBE’26 competition. Rules and format are on the PROBE website.'],
-  ['work', 'Formal Fundamentals with Jasper', 'Feb 8', 'with Cadence', 'Learn the fundamentals of formal verification with Cadence Jasper.'],
-  ['work', 'Snake on Silicon', 'Feb 8', 'Core', 'A hands-on core electronics workshop.'],
   ['event', 'Build N Blind', 'Feb 8', 'with Maven Silicon', 'A PROBE’26 competition with Maven Silicon. Rules and format are on the PROBE website.'],
   ['event', 'Hackathon', 'Date TBA', 'with Qualcomm', 'The PROBE’26 hackathon with Qualcomm. It is announced on Day 1, and the date will be confirmed.'],
+  ...WORKSHOPS.map(
+    (w): EventTuple => ['work', w.name, w.date, w.partner ? `with ${w.partner}` : w.tag || '', w.summary]
+  ),
 ];
 
 export const COORDINATORS: Record<'work' | 'event' | 'guest', [string, string, string][]> = {
@@ -34,14 +181,9 @@ export const COORDINATORS: Record<'work' | 'event' | 'guest', [string, string, s
 
 export const SINGLE_PRICE = 300;
 
-export const PRICE: Record<string, number> = {
-  'SoC Physical Implementation': 359,
-  Voager: 519,
-  'System Verilog for Semiconductor Design': 469,
-  'Face Fusion': 259,
-  'Formal Fundamentals with Jasper': 419,
-  'Snake on Silicon': 399,
-};
+export const PRICE: Record<string, number> = Object.fromEntries(
+  WORKSHOPS.map((w) => [w.name, w.price])
+);
 
 export const priceOf = (name: string): number => (PRICE[name] !== undefined ? PRICE[name] : SINGLE_PRICE);
 export const sumOf = (names: string[]): number => names.reduce((s, n) => s + priceOf(n), 0);
@@ -50,13 +192,35 @@ export interface Combo {
   name: string;
   pick: string[];
   price: number;
+  /** Optional KonfHub <iframe> embed snippet for registering this combo */
+  widget?: string;
 }
 
 export const COMBOS: Combo[] = [
-  { name: 'Design Duo', pick: ['SoC Physical Implementation', 'Formal Fundamentals with Jasper'], price: 619 },
-  { name: 'Verify Duo', pick: ['SoC Physical Implementation', 'System Verilog for Semiconductor Design'], price: 789 },
-  { name: 'Maker Duo', pick: ['Voager', 'Snake on Silicon'], price: 649 },
-  { name: 'Grand Combo', pick: ['SoC Physical Implementation', 'Voager', 'Snake on Silicon'], price: 1119 },
+  {
+    name: 'Design Duo',
+    pick: ['SoC Physical Implementation', 'Formal Fundamentals with Jasper'],
+    price: 619,
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Verify Duo',
+    pick: ['SoC Physical Implementation', 'System Verilog for Semiconductor Design'],
+    price: 789,
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Maker Duo',
+    pick: ['Voager', 'Snake on Silicon'],
+    price: 649,
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
+  {
+    name: 'Grand Combo',
+    pick: ['SoC Physical Implementation', 'Voager', 'Snake on Silicon'],
+    price: 1119,
+    widget: SAMPLE_WORKSHOP_WIDGET,
+  },
 ];
 
 export function bestWorkshopPrice(ws: string[]): number {
@@ -81,12 +245,7 @@ export function bestWorkshopPrice(ws: string[]): number {
 }
 
 export const SLOTS: Record<string, string[]> = {
-  'SoC Physical Implementation': ['D1AM'],
-  Voager: ['D1PM', 'D2AM', 'D2PM'],
-  'System Verilog for Semiconductor Design': ['D2AM', 'D2PM', 'D3AM', 'D3PM'],
-  'Face Fusion': ['D2AM', 'D2PM'],
-  'Formal Fundamentals with Jasper': ['D3AM'],
-  'Snake on Silicon': ['D3AM', 'D3PM'],
+  ...Object.fromEntries(WORKSHOPS.filter((w) => w.slots?.length).map((w) => [w.name, w.slots!])),
   'League of Logic': ['D2AM'],
   'Build N Blind': ['D3AM'],
 };
@@ -107,6 +266,7 @@ export const CLOSED_CHIPS: Record<string, string> = {
 export const WIDGETS: Record<string, string> = {
   'Logic Works':
     '<iframe src="https://konfhub.com/widget/id/c208daa7-0724-4de9-9f6e-20d2d6e6ad24" id="konfhub-widget" title="Register for Qualcomm hackathon" width="100%" height="500" allow="payment"></iframe>',
+  ...Object.fromEntries(WORKSHOPS.filter((w) => w.widget).map((w) => [w.name, w.widget!])),
 };
 
 export const PERKS: Record<string, string> = {
@@ -124,14 +284,9 @@ export const RULES: Record<string, string> = {
   Hackathon: '',
 };
 
-export const WIMG: Record<string, string> = {
-  'SoC Physical Implementation': '/images/n5.png',
-  'System Verilog for Semiconductor Design': '/images/n1.png',
-  'Formal Fundamentals with Jasper': '/images/n2.png',
-  Voager: '/images/n3.png',
-  'Face Fusion': '/images/n4.png',
-  'Snake on Silicon': '/images/n6.png',
-};
+export const WIMG: Record<string, string> = Object.fromEntries(
+  WORKSHOPS.map((w) => [w.name, w.image])
+);
 
 export const CO_LOGO: Record<string, string> = {
   Qualcomm: '/images/Qualcomm-Logo.png',
@@ -139,80 +294,19 @@ export const CO_LOGO: Record<string, string> = {
   Cadence: '/images/Cadence-Logo.png',
 };
 
-export const MODE: Record<string, string> = {};
+export const MODE: Record<string, string> = Object.fromEntries(
+  WORKSHOPS.filter((w) => w.mode).map((w) => [w.name, w.mode!])
+);
 
 export const isCo = (e: EventTuple): boolean => /^with /.test(e[3]);
 
-export const WINFO: Record<string, { time: string; venue: string; about: string; learn: string[] }> = {
-  'SoC Physical Implementation': {
-    time: '10:00 AM',
-    venue: 'Third i - Lotus Lab',
-    about:
-      'Take a design from netlist to layout and see the physical implementation flow an SoC goes through before it is manufactured.',
-    learn: [
-      'Floorplanning and power planning',
-      'Placement and clock tree synthesis',
-      'Routing and timing closure',
-      'Reading timing and congestion reports',
-    ],
-  },
-  Voager: {
-    time: '10:00 AM',
-    venue: 'Orion G7',
-    about: 'Build a connected device from scratch over two days, from reading sensors to sending data over the network.',
-    learn: [
-      'Interfacing sensors with a microcontroller',
-      'Wireless connectivity basics',
-      'Sending data to a dashboard',
-      'Debugging a working prototype',
-    ],
-  },
-  'System Verilog for Semiconductor Design': {
-    time: '10:00 AM',
-    venue: 'Third i - Violet Lab',
-    about: 'Learn SystemVerilog for designing and verifying digital hardware, using tools from Synopsys.',
-    learn: [
-      'Writing synthesizable RTL',
-      'Testbenches and simulation',
-      'Assertions and coverage basics',
-      'Debugging with waveforms',
-    ],
-  },
-  'Face Fusion': {
-    time: '10:00 AM',
-    venue: 'Orion G9',
-    about: 'A hands-on software workshop where you build a working project in code, step by step.',
-    learn: [
-      'Project setup and tools',
-      'Building the core feature',
-      'Testing and improving the results',
-      'Presenting your finished project',
-    ],
-  },
-  'Formal Fundamentals with Jasper': {
-    time: '10:00 AM',
-    venue: 'Third i - Lotus Lab',
-    about:
-      'An introduction to formal verification: proving properties of a design instead of simulating test cases, with Cadence Jasper.',
-    learn: [
-      'What formal verification is and when to use it',
-      'Writing properties and assertions',
-      'Running Cadence Jasper',
-      'Reading proofs and counterexamples',
-    ],
-  },
-  'Snake on Silicon': {
-    time: '10:00 AM',
-    venue: 'Orion G7',
-    about: 'A core electronics workshop that brings a classic game to life on hardware.',
-    learn: [
-      'Digital logic building blocks',
-      'State machines',
-      'Driving inputs and a display',
-      'Putting it together and testing',
-    ],
-  },
-};
+export const WINFO: Record<string, { time: string; venue: string; about: string; learn: string[] }> =
+  Object.fromEntries(
+    WORKSHOPS.map((w) => [
+      w.name,
+      { time: w.time, venue: w.venue, about: w.about, learn: w.learn },
+    ])
+  );
 
 export const SCHEDULE_DAYS = [
   {
