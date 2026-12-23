@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { COORDINATORS } from '@/lib/probe-data';
+import { COORDINATORS, GL_URLS } from '@/lib/probe-data';
 
 const ON_CAMPUS = [
   {
@@ -136,7 +136,9 @@ export function GLClient() {
             </div>
 
             <div className="grid gl4">
-              {ON_CAMPUS.map((s) => (
+              {ON_CAMPUS.map((s) => {
+                const regUrl = GL_URLS[s.name];
+                return (
                 <article key={s.name} className="card gl-card rv" style={{ '--d': s.delay } as React.CSSProperties}>
                   <div className="gl-top">
                     <span className="sp">
@@ -155,12 +157,25 @@ export function GLClient() {
                   </div>
                   <h3>{s.name}</h3>
                   <p>{s.desc}</p>
-                  <button className="gl-know-btn" type="button">
-                    Know Your Guest
-                    <svg viewBox="0 0 24 24">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </button>
+                  <div className="gl-actions">
+                    {regUrl && (
+                      <a
+                        className="btn sm"
+                        href={regUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Register for ${s.name} on Unstop`}
+                      >
+                        Register
+                      </a>
+                    )}
+                    <button className="gl-know-btn" type="button">
+                      Know Your Guest
+                      <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
                   <div className="gl-meta">
                     <span>
                       <svg viewBox="0 0 24 24">
@@ -185,7 +200,8 @@ export function GLClient() {
                     </span>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
 

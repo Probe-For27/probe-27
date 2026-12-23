@@ -37,3 +37,12 @@ export function prefillKonfhubWidget(html: string, user?: KonfhubPrefill): strin
     }
   });
 }
+
+/**
+ * Extracts the `src` URL from an <iframe> HTML snippet (with HTML entities decoded).
+ */
+export function extractIframeSrc(html: string): string {
+  const match = html.match(/\bsrc\s*=\s*(["'])(.*?)\1/i);
+  if (!match) return '';
+  return match[2].replace(/&amp;/g, '&').trim();
+}

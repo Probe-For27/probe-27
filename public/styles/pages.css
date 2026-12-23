@@ -265,6 +265,8 @@ dialog.wel p{color:#cdd6ff;font-size:17px;margin-bottom:26px}
 dialog.reg-dlg{width:min(94vw,680px);padding:clamp(20px,3.5vw,32px)}
 dialog.reg-dlg h2{font-size:clamp(22px,3vw,28px);margin-bottom:16px;padding-right:40px}
 .reg-dlg-body iframe{display:block;width:100%;border:0;border-radius:14px;background:#fff}
+.reg-dlg-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(185,198,255,.06);color:#aeb7d6;font-size:13.5px}
+.reg-dlg-ext{display:inline-flex;align-items:center;padding:6px 13px;font-size:13px;white-space:nowrap}
 
 .car{max-width:1200px;margin:0 auto}
 .car-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 8px;cursor:grab;-webkit-overflow-scrolling:touch}
@@ -723,6 +725,16 @@ select:invalid{color:var(--mute)}
 .gl-row{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px 40px;align-items:start;padding:28px 36px;border-top:1px solid var(--line)}
 .gl-row:first-child{border-top:0}
 .gl-row h4{padding-top:3px;font:700 14px/1.4 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--q2)}
+.gl-row-highlight{background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(251,191,36,.05) 60%,rgba(10,18,54,.08));border-top:1px solid rgba(251,191,36,.42);border-bottom:1px solid rgba(251,191,36,.42);box-shadow:inset 4px 0 0 #fbbf24}
+.gl-row-highlight + .gl-row{border-top:0}
+.gl-row-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gl-row-highlight h4{padding-top:0;color:#fbbf24}
+.gl-imp-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.16);color:#ffe49a;font:700 10.5px/1 Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.gl-row-highlight .gl-p{color:#f6f0d8}
+.gl-row-highlight .gl-p b{color:#ffe49a}
+.gl-row-highlight .gl-p strong{color:#fff;font-weight:700}
+.gl-row-highlight .gl-list li{color:#f2f4ff}
+.gl-row-highlight .gl-list li::before{background:#fbbf24}
 .gl-list{list-style:none;padding:0;display:grid;gap:10px}
 .gl-list li{position:relative;padding-left:20px;color:#dfe5ff;font-size:16.5px;line-height:1.55}
 .gl-list li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--q2)}
@@ -1508,7 +1520,27 @@ select:invalid{color:var(--mute)}
 }
 
 
-/* KNOW YOUR GUEST BUTTON */
+/* KNOW YOUR GUEST & REGISTER ACTIONS */
+
+.gl-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 2px 0 22px;
+}
+
+.gl-actions .gl-know-btn {
+    margin: 0;
+}
+
+.gl-actions .btn {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
 
 .gl-know-btn {
     display: inline-flex;

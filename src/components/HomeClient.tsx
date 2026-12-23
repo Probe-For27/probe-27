@@ -936,10 +936,10 @@ export function HomeClient() {
           </div>
           <h2 className="hx-title  " aria-label=" PROBE 2027">
             <span className="hx-l  ">
-              <i>SILICON</i>
+              <i>SILICON-VERSE</i>
             </span>
             <span className="hx-l">
-              <i>VALLEY</i>
+              {/* <i>VALLEY</i> */}
             </span>
           </h2>
         </div>

@@ -1,127 +1,105 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { STAY_FEE } from '@/lib/probe-data';
-import { startPayment } from '@/lib/pay-client';
+import { STAY_FEE, STAY_WIDGETS } from '@/lib/probe-data';
+import { extractIframeSrc, prefillKonfhubWidget } from '@/lib/konfhub';
 
 export function StayClient() {
   const { data: session } = useSession();
   const [form, setForm] = useState({
-    fn: '',
-    ln: '',
-    c: '',
-    roll: '',
-    dept: '',
-    y: '',
-    e: '',
-    p: '',
-    g: '',
-    reg: '',
     arr: '',
     days: '',
-    en: '',
-    ep: '',
+    name: '',
+    email: '',
     agree: false,
   });
-  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState('');
-  const [done, setDone] = useState<{ id: string; amount: number; msg: string; showBtn: boolean } | null>(null);
-  const [paying, setPaying] = useState(false);
+  const [widgetModal, setWidgetModal] = useState<{
+    days: number;
+    arr: string;
+    html: string;
+    url: string;
+  } | null>(null);
+  const dlgRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!session?.user?.email) return;
+    if (!session?.user?.email) {
+      return;
+    }
     const email = session.user.email;
-    const nm = String(session.user.name || '').trim().split(/\s+/);
+    const name = String(session.user.name || '').trim();
     setForm((f) => ({
       ...f,
-      e: email,
-      fn: f.fn || nm[0] || '',
-      ln: f.ln || nm.slice(1).join(' ') || '',
+      email: f.email || email,
+      name: f.name || name,
     }));
 
     fetch('/api/profile')
       .then((r) => r.json())
       .then((j) => {
-        if (j?.ok && j.profile) {
-          const parts = String(j.profile.name || '').trim().split(/\s+/);
+        if (j?.ok && j.profile?.name) {
           setForm((f) => ({
             ...f,
-            e: email,
-            fn: f.fn || parts[0] || '',
-            ln: f.ln || parts.slice(1).join(' ') || '',
-            c: f.c || j.profile.college || '',
-            roll: f.roll || j.profile.roll || '',
-            dept: f.dept || j.profile.dept || '',
-            y: f.y || j.profile.year || '',
-            p: f.p || j.profile.phone || '',
+            email: f.email || email,
+            name: f.name || String(j.profile.name).trim(),
           }));
         }
       })
       .catch(() => {});
   }, [session?.user?.email, session?.user?.name]);
 
-  const payStay = async (id: string) => {
-    setPaying(true);
-    try {
-      await startPayment('stay', id);
-      setDone((d) =>
-        d
-          ? {
-              ...d,
-              showBtn: false,
-              msg: 'Payment received. Your accommodation is confirmed and now appears on your account page and admit card.',
-            }
-          : null
-      );
-    } catch (e: unknown) {
-      const error = e as Error & { cancelled?: boolean };
-      setDone((d) =>
-        d
-          ? {
-              ...d,
-              msg: error.cancelled
-                ? 'Payment not completed. You can pay any time from your account page.'
-                : error.message || 'Payment failed. Please try again.',
-            }
-          : null
-      );
+  useEffect(() => {
+    const d = dlgRef.current;
+    if (!d) return;
+    if (widgetModal) {
+      if (!d.open) d.showModal();
+      requestAnimationFrame(() => d.classList.add('on'));
     }
-    setPaying(false);
+  }, [widgetModal]);
+
+  const closeWidget = () => {
+    const d = dlgRef.current;
+    if (d) {
+      d.classList.remove('on');
+      setTimeout(() => {
+        if (d.open) d.close();
+        setWidgetModal(null);
+      }, 250);
+    } else {
+      setWidgetModal(null);
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/stays', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          n: `${form.fn} ${form.ln}`.trim(),
-          c: form.c.trim(),
-          roll: form.roll.trim(),
-          dept: form.dept.trim(),
-          y: form.y,
-          p: form.p.replace(/[\s-]/g, ''),
-          g: form.g,
-          reg: form.reg.trim(),
-          arr: form.arr,
-          days: Number(form.days),
-          en: form.en.trim(),
-          ep: form.ep.replace(/[\s-]/g, ''),
-        }),
-      });
-      const j = await res.json();
-      if (!j.ok) throw new Error(j.error || 'Could not submit. Please try again.');
-      setDone({ id: j.id, amount: j.amount, msg: '', showBtn: true });
-      payStay(j.id);
-    } catch (x: unknown) {
-      setErr((x as Error).message || 'Network error. Please try again.');
+    const days = Number(form.days);
+    if (!form.arr) {
+      setErr('Please select the date you want accommodation from.');
+      return;
     }
-    setSubmitting(false);
+    const rawWidget = STAY_WIDGETS[days];
+    if (!rawWidget) {
+      setErr('Please select how many days you need accommodation for.');
+      return;
+    }
+    if (!form.agree) {
+      setErr('Please confirm that you have read the guidelines.');
+      return;
+    }
+
+    const prefill =
+      session?.user || form.name.trim() || form.email.trim()
+        ? {
+            name: form.name.trim() || session?.user?.name || '',
+            email: form.email.trim() || session?.user?.email || '',
+          }
+        : undefined;
+
+    const html = prefillKonfhubWidget(rawWidget, prefill);
+    const url = extractIframeSrc(html);
+    setWidgetModal({ days, arr: form.arr, html, url });
   };
 
   const fee = STAY_FEE[Number(form.days)] || 0;
@@ -168,11 +146,14 @@ export function StayClient() {
                 </li>
               </ul>
             </div>
-            <div className="gl-row">
-              <h4>Caution deposit</h4>
+            <div className="gl-row gl-row-highlight">
+              <div className="gl-row-head">
+                <h4>Caution deposit</h4>
+                <span className="gl-imp-badge">Important</span>
+              </div>
               <div>
                 <p className="gl-p">
-                  <b>₹300</b> refundable deposit (cash only).
+                  <b>₹300</b> refundable deposit <strong>(cash only)</strong>.
                 </p>
                 <p className="gl-p">Refund is subject to:</p>
                 <ul className="gl-list">
@@ -261,168 +242,95 @@ export function StayClient() {
           <h3 className="gl-h rv" id="apply" style={{ marginTop: 64 }}>
             Accommodation Request
           </h3>
-          <p className="stay-p rv">Accommodation is only for registered PROBE participants. Fill in the form below.</p>
+          <p className="stay-p rv">
+            Accommodation is only for registered PROBE participants. Select your check-in date and duration below—no sign-in required.
+          </p>
           <div className="stay-inline rv">
-            {!session?.user ? (
-              <div id="stayGate">
-                <p className="stay-p">Please sign in first. Accommodation is only for registered PROBE participants.</p>
-                <Link className="btn" href="/login?next=%2Fstay%23apply">
-                  Sign in to continue
-                </Link>
-              </div>
-            ) : done ? (
-              <div id="stayDone" className="stay-done">
-                <h3>Request received</h3>
-                <p>
-                  Your request ID is <b id="stayId">{done.id}</b>. Complete your payment of <b id="stayPay">₹{done.amount}</b> to confirm your room. The ₹300 refundable deposit is paid in cash at the desk on arrival.
-                </p>
-                {done.showBtn && (
-                  <button className="btn" type="button" id="stayPayNow" disabled={paying} onClick={() => payStay(done.id)}>
-                    {paying ? 'Processing...' : 'Pay now'}
-                  </button>
-                )}
-                <p id="stayPayMsg" className="stay-p">
-                  {done.msg}
-                </p>
-              </div>
-            ) : (
-              <form id="stayF" className="stay-f" autoComplete="on" onSubmit={handleSubmit}>
-                <fieldset className="fs">
-                  <legend>
-                    <i>1</i>Your details
-                  </legend>
-                  <div className="fgrid">
-                    <label className="fld">
-                      First name
-                      <input name="fn" required maxLength={40} value={form.fn} onChange={(e) => setForm({ ...form, fn: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      Last name
-                      <input name="ln" required maxLength={40} value={form.ln} onChange={(e) => setForm({ ...form, ln: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      College/University
-                      <input name="c" required maxLength={100} value={form.c} onChange={(e) => setForm({ ...form, c: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      Roll number
-                      <input name="roll" required maxLength={20} placeholder="e.g. 108122024" value={form.roll} onChange={(e) => setForm({ ...form, roll: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      Department
-                      <input name="dept" required maxLength={60} list="deptList" placeholder="e.g. ECE" value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })} />
-                      <datalist id="deptList">
-                        <option value="ECE" />
-                        <option value="EEE" />
-                        <option value="CSE" />
-                        <option value="IT" />
-                        <option value="Mechanical" />
-                        <option value="Civil" />
-                        <option value="Chemical" />
-                        <option value="Instrumentation" />
-                        <option value="Production" />
-                        <option value="Metallurgy" />
-                      </datalist>
-                    </label>
-                    <label className="fld">
-                      Year of study
-                      <select name="y" required value={form.y} onChange={(e) => setForm({ ...form, y: e.target.value })}>
-                        <option value="">Select</option>
-                        <option>1</option>
-                        <option>2</option>
-                        <option>3</option>
-                        <option>4</option>
-                        <option>Other</option>
-                      </select>
-                    </label>
-                    <label className="fld">
-                      Email
-                      <input name="e" type="email" readOnly value={form.e} />
-                    </label>
-                    <label className="fld">
-                      Phone
-                      <input name="p" type="tel" required maxLength={15} pattern="[0-9+ ]{10,15}" placeholder="+91 xxxxx xxxxx" value={form.p} onChange={(e) => setForm({ ...form, p: e.target.value })} />
-                    </label>
-                  </div>
-                </fieldset>
-
-                <fieldset className="fs">
-                  <legend>
-                    <i>2</i>Stay details
-                  </legend>
-                  <div className="fgrid">
-                    <label className="fld">
-                      Gender
-                      <select name="g" required value={form.g} onChange={(e) => setForm({ ...form, g: e.target.value })}>
-                        <option value="">Select</option>
-                        <option>Male</option>
-                        <option>Female</option>
-                      </select>
-                    </label>
-                    <label className="fld">
-                      PROBE Registration ID
-                      <input name="reg" required maxLength={30} placeholder="PRB27-0001-ABCD" value={form.reg} onChange={(e) => setForm({ ...form, reg: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      Arrival date
-                      <select name="arr" required value={form.arr} onChange={(e) => setForm({ ...form, arr: e.target.value })}>
-                        <option value="">Select</option>
-                        <option>3 Feb 2027</option>
-                        <option>4 Feb 2027</option>
-                        <option>5 Feb 2027</option>
-                        <option>6 Feb 2027</option>
-                      </select>
-                    </label>
-                    <label className="fld">
-                      Number of days
-                      <select name="days" required value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })}>
-                        <option value="">Select</option>
-                        <option value="1">1 day · ₹200</option>
-                        <option value="2">2 days · ₹300</option>
-                        <option value="3">3 days · ₹400</option>
-                      </select>
-                    </label>
-                  </div>
-                </fieldset>
-
-                <fieldset className="fs">
-                  <legend>
-                    <i>3</i>Emergency contact
-                  </legend>
-                  <div className="fgrid">
-                    <label className="fld">
-                      Contact name
-                      <input name="en" required minLength={2} maxLength={60} value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} />
-                    </label>
-                    <label className="fld">
-                      Contact phone
-                      <input name="ep" type="tel" required maxLength={15} pattern="[0-9+ ]{10,15}" value={form.ep} onChange={(e) => setForm({ ...form, ep: e.target.value })} />
-                    </label>
-                  </div>
-                </fieldset>
-
-                <label className="chk">
-                  <input type="checkbox" name="agree" required checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} /> I have read the guidelines and agree to follow the hostel rules.
-                </label>
-
-                <div className="sum">
-                  <div>
-                    <span className="sum-k">Accommodation charge</span>
-                    <small>+ ₹300 refundable caution deposit, paid in cash on arrival</small>
-                  </div>
-                  <div className="sum-r">
-                    <strong id="stayAmt">₹{fee}</strong>
-                  </div>
+            <form id="stayF" className="stay-f" autoComplete="on" onSubmit={handleSubmit}>
+              <fieldset className="fs">
+                <legend>
+                  <i>1</i>Stay details
+                </legend>
+                <div className="fgrid">
+                  <label className="fld">
+                    From date
+                    <select name="arr" required value={form.arr} onChange={(e) => setForm({ ...form, arr: e.target.value })}>
+                      <option value="">Select date</option>
+                      <option value="3 Feb 2027">3 Feb 2027</option>
+                      <option value="4 Feb 2027">4 Feb 2027</option>
+                      <option value="5 Feb 2027">5 Feb 2027</option>
+                      <option value="6 Feb 2027">6 Feb 2027</option>
+                    </select>
+                  </label>
+                  <label className="fld">
+                    For how many days
+                    <select name="days" required value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })}>
+                      <option value="">Select duration</option>
+                      <option value="1">1 day · ₹200</option>
+                      <option value="2">2 days · ₹300</option>
+                      <option value="3">3 days · ₹400</option>
+                    </select>
+                  </label>
                 </div>
+              </fieldset>
 
-                <button className="btn" type="submit" id="stayGo" disabled={submitting}>
-                  {submitting ? 'Submitting…' : 'Submit request'}
-                </button>
-                <p id="stayErr" className="err" role="alert">
-                  {err}
-                </p>
-              </form>
-            )}
+              <fieldset className="fs">
+                <legend>
+                  <i>2</i>Your details {session?.user ? '(auto-filled)' : '(optional)'}
+                </legend>
+                <div className="fgrid">
+                  <label className="fld">
+                    Full name
+                    <input
+                      name="name"
+                      maxLength={80}
+                      placeholder={session?.user ? '' : 'Your name'}
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    />
+                  </label>
+                  <label className="fld">
+                    Email
+                    <input
+                      name="email"
+                      type="email"
+                      maxLength={120}
+                      placeholder={session?.user ? '' : 'you@example.com'}
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    />
+                  </label>
+                </div>
+              </fieldset>
+
+              <label className="chk">
+                <input
+                  type="checkbox"
+                  name="agree"
+                  required
+                  checked={form.agree}
+                  onChange={(e) => setForm({ ...form, agree: e.target.checked })}
+                />{' '}
+                I have read the guidelines and agree to follow the hostel rules.
+              </label>
+
+              <div className="sum">
+                <div>
+                  <span className="sum-k">Accommodation charge</span>
+                  <small>+ ₹300 refundable caution deposit, paid in cash on arrival</small>
+                </div>
+                <div className="sum-r">
+                  <strong id="stayAmt">₹{fee}</strong>
+                </div>
+              </div>
+
+              <button className="btn" type="submit" id="stayGo">
+                Proceed to register
+              </button>
+              <p id="stayErr" className="err" role="alert">
+                {err}
+              </p>
+            </form>
           </div>
         </div>
       </section>
@@ -464,6 +372,45 @@ export function StayClient() {
           </div>
         </div>
       </section>
+
+      {widgetModal && (
+        <dialog
+          ref={dlgRef}
+          className="wel reg-dlg"
+          aria-labelledby="stayRegDlgT"
+          onClick={(e) => {
+            if (e.target === dlgRef.current) closeWidget();
+          }}
+          onCancel={(e) => {
+            e.preventDefault();
+            closeWidget();
+          }}
+        >
+          <button className="wel-x" type="button" aria-label="Close registration" onClick={closeWidget}>
+            &times;
+          </button>
+          <h2 id="stayRegDlgT">
+            Register · Accommodation ({widgetModal.days} {widgetModal.days === 1 ? 'day' : 'days'})
+          </h2>
+          <div className="reg-dlg-bar">
+            <span>From {widgetModal.arr} · Slow connection?</span>
+            {widgetModal.url && (
+              <a
+                className="btn sm ghost reg-dlg-ext"
+                href={widgetModal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open directly
+                <svg className="ar" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            )}
+          </div>
+          <div className="reg-dlg-body" dangerouslySetInnerHTML={{ __html: widgetModal.html }} />
+        </dialog>
+      )}
     </>
   );
 }

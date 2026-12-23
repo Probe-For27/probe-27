@@ -255,6 +255,13 @@ export const itemsClash = (a: string, b: string): boolean =>
 
 export const STAY_FEE: Record<number, number> = { 1: 200, 2: 300, 3: 400 };
 
+/** KonfHub <iframe> embed snippets for accommodation, keyed by number of days. */
+export const STAY_WIDGETS: Record<number, string> = {
+  1: '<iframe src="https://konfhub.com/widget/id/e873aa33-419a-4c5b-8d8f-80da5efdd633" id="konfhub-widget" title="Register for Accomodation" width="100%" height="500" allow="payment"></iframe>',
+  2: '<iframe src="https://konfhub.com/widget/id/90ab429f-ea77-4837-8977-2ec0612bd344" id="konfhub-widget" title="Register for Accomodation" width="100%" height="500" allow="payment"></iframe>',
+  3: '<iframe src="https://konfhub.com/widget/id/9613b263-3ae7-448b-9398-02e226225f73" id="konfhub-widget" title="Register for Accomodation" width="100%" height="500" allow="payment"></iframe>',
+};
+
 export const CLOSED_EVENTS: Record<string, string> = {
   Hackathon: 'Registration opens soon',
 };
@@ -274,6 +281,14 @@ export const EVENT_URLS: Record<string, string> = {
   'League of Logic': SAMPLE_EVENT_URL,
   'Build N Blind': SAMPLE_EVENT_URL,
   Hackathon: SAMPLE_EVENT_URL,
+};
+
+/** External Unstop registration links for on-campus guest lectures. Replace each with the real link. */
+export const GL_URLS: Record<string, string> = {
+  'Mr. Sajjan Raghavan': SAMPLE_EVENT_URL,
+  'Mr. Saravana Kumar Sudalai': SAMPLE_EVENT_URL,
+  'Mr. Vineeth Menon': SAMPLE_EVENT_URL,
+  'Dr. Janakiraman Viraraghavan': SAMPLE_EVENT_URL,
 };
 
 export const WIDGETS: Record<string, string> = {
