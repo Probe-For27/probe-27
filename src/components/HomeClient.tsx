@@ -16,6 +16,7 @@ import {
   sumOf,
 } from "@/lib/probe-data";
 import { startPayment } from "@/lib/pay-client";
+import { DeflectText } from "./DeflectText";
 
 const TOPICS = [
   "Embedded systems",
@@ -919,12 +920,16 @@ export function HomeClient() {
 
             <small className=" p-1  "></small>
           </div>
-          <h2 className="hx-title  " aria-label=" PROBE 2027">
+          <h2 className="hx-title" aria-label=" PROBE 2027">
             <span className="hx-l md:text-8xl ">
-              <i>PROBE</i>
+              <i>
+                <DeflectText text="PROBE" />
+              </i>
             </span>
             <span className="hx-l md:text-8xl">
-              <i>27</i>
+              <i>
+                <DeflectText text="27" />
+              </i>
             </span>
           </h2>
         </div>
@@ -934,9 +939,11 @@ export function HomeClient() {
           <div className="spons">
 
           </div>
-          <h2 className="hx-title  " aria-label=" PROBE 2027">
+          <h2 className="hx-title" aria-label="SILICON-VERSE">
             <span className="hx-l  ">
-              <i>SILICON-VERSE</i>
+              <i>
+                <DeflectText text="SILICON-VERSE" />
+              </i>
             </span>
             <span className="hx-l">
               {/* <i>VALLEY</i> */}

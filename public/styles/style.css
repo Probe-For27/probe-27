@@ -213,9 +213,9 @@ h2{font-size:clamp(40px,6.4vw,88px);font-weight:800;margin-bottom:18px;max-width
 .sch-grp::after{content:"";flex:1;height:1px;background:var(--line)}
 .sch-list{list-style:none;padding:0;display:grid;gap:12px;margin-top:22px}
 .sch-grp+.sch-list{margin-top:0}
-.sch-item{--c:var(--q3);display:grid;grid-template-columns:130px 1fr;gap:22px;padding:22px 26px;border-radius:22px;border:1px solid var(--line);background:rgba(10,18,54,.72);box-shadow:inset 3px 0 0 var(--c);animation:schRise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.06s);transition:border-color .3s,transform .3s}
-.sch-item:hover{border-color:rgba(111,139,255,.55);transform:translateX(4px)}
-@keyframes schRise{from{opacity:0;transform:translateY(18px)}}
+.sch-item{--c:var(--q3);display:grid;grid-template-columns:130px 1fr;gap:22px;padding:22px 26px;border-radius:22px;border:1px solid var(--line);background:rgba(10,18,54,.72);box-shadow:inset 3px 0 0 var(--c);animation:schRise .85s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i)*.055s);transition:border-color .3s,transform .35s cubic-bezier(.2,.8,.2,1),background .3s}
+.sch-item:hover{border-color:rgba(111,139,255,.55);background:rgba(14,24,68,.82);transform:translateX(5px)}
+@keyframes schRise{from{opacity:0;transform:translateY(24px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
 .sch-time b{display:block;font:800 28px/1 var(--head),sans-serif;font-variant-numeric:tabular-nums}
 .sch-time span{color:var(--mute);font-size:14.5px}
 .sch-type{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--c)}
@@ -282,7 +282,7 @@ form .btn{grid-column:1/-1;justify-self:start}
 /* ---------- Footer ---------- */
 footer{position:relative;z-index:2;background:linear-gradient(180deg,var(--navy),#030820);border-top:1px solid var(--line);padding:0 clamp(18px,6vw,90px);color:var(--mute);font-size:15.5px}
 footer::before{content:"";position:absolute;left:8%;right:8%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--q2),transparent)}
-footer h3{font:700 17px var(--head),sans-serif;color:var(--white);margin:6px 0 16px;letter-spacing:0}
+footer h3{font:700 24px/1.2 var(--head),sans-serif;color:var(--white);margin:4px 0 18px;letter-spacing:.005em}
 footer ul{list-style:none;padding:0;display:grid;gap:10px}
 footer a{text-decoration:none;transition:color .2s}
 footer ul a:hover{color:var(--white)}

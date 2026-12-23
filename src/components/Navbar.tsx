@@ -6,6 +6,7 @@ import { useSession, signOut } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { NAV_MAIN, NAV_MORE } from '@/lib/probe-data';
 import { Avatar } from './Avatar';
+import RopeLayer from './nav/RopeLayer';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -92,7 +93,9 @@ export function Navbar() {
   const firstName = shownName.split(' ')[0] || 'Account';
 
   return (
-    <nav className="topnav" aria-label="Main">
+    <>
+      <RopeLayer />
+      <nav className="topnav" data-navbar aria-label="Main">
       <b className="brand">
         <Link href="/" aria-label="PROBE, 35th edition">
           <span className="br-t">
@@ -212,6 +215,7 @@ export function Navbar() {
           )}
         </span>
       </div>
-    </nav>
+      </nav>
+    </>
   );
 }

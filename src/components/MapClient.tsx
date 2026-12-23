@@ -99,7 +99,6 @@ const MAP_CSS = `
 .lg ol{list-style:none;padding:0;display:grid;gap:2px}.lg li.hide{display:none}
 .lg button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--white);padding:9px 10px;border-radius:12px;font:500 15px/1.3 Figtree,sans-serif;cursor:pointer;transition:background .2s}
 .lg button:hover,.lg button.on{background:rgba(50,83,220,.3)}
-.lg button b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font:700 13px Syne,sans-serif}
 .lg button span{flex:1}
 @media(max-width:900px){.mapwrap{grid-template-columns:1fr}.lg{max-height:none}}
 `;
@@ -153,8 +152,8 @@ export function MapClient() {
       const map = new ml.Map({
         container: 'sv',
         style,
-        center: [78.8165, 10.7627],
-        zoom: 16,
+        center: [78.8148, 10.7622],
+        zoom: 16.4,
         minZoom: 14.5,
         maxZoom: 19.5,
         maxBounds: [[78.79, 10.74], [78.84, 10.78]],
@@ -166,8 +165,6 @@ export function MapClient() {
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
       mapObjRef.current = map;
 
-      const bb = new ml.LngLatBounds();
-      let count = 0;
       markersRef.current = LM.map((a, i) => {
         const lab = a[5] || String(i + 1);
         const el = document.createElement('div');
@@ -184,12 +181,18 @@ export function MapClient() {
         const ll = FIX[a[0]] || null;
         if (ll) {
           new ml.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll).addTo(map);
-          bb.extend(ll);
-          count++;
         }
         return { el, c: a[1], ll };
       });
-      if (count > 1) map.fitBounds(bb, { padding: 60, maxZoom: 17, duration: 0 });
+      // Keep the initial view focused on the main campus; outliers like the far ATM and hospital
+      // remain reachable from the legend without zooming the whole map out.
+      map.fitBounds(
+        [
+          [78.8123, 10.7575],
+          [78.819, 10.7668],
+        ],
+        { padding: 48, maxZoom: 16.8, duration: 0 },
+      );
     };
     document.body.appendChild(script);
     return () => {
@@ -271,7 +274,6 @@ export function MapClient() {
               <h3>Legend</h3>
               <ol id="lg">
                 {LM.map((a, i) => {
-                  const lab = a[5] || String(i + 1);
                   const hide = filt !== 'all' && a[1] !== filt;
                   return (
                     <li key={a[0]} className={hide ? 'hide' : undefined}>
@@ -287,7 +289,6 @@ export function MapClient() {
                           }
                         }}
                       >
-                        <b>{lab}</b>
                         <span>{a[0]}</span>
                       </button>
                     </li>

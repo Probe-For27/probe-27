@@ -10,7 +10,9 @@
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "bcryptjs": "^2.4.3",
+    "gsap": "^3.15.1",
     "mongoose": "^8.9.5",
     "next": "^15.1.6",
     "next-auth": "^4.24.11",
