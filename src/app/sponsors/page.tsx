@@ -45,7 +45,7 @@ export default function SponsorsPage() {
               <strong>Partner with PROBE</strong>
               <p>Reach students and engineers from across the country. Get in touch to sponsor a workshop, event or prize.</p>
             </div>
-            <a className="btn" href="mailto:eceaprobe@gmail.com?subject=Sponsoring%20PROBE" data-mag="">
+            <a className="btn" href="marketing.ecea.nitt@gmail.com?subject=Sponsoring%20PROBE" data-mag="">
               Become a sponsor
             </a>
           </div>
