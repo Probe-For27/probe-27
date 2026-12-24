@@ -70,24 +70,24 @@ export function Footer() {
               <path d="M2 12h20M4.2 7h15.6M4.2 17h15.6" />
             </svg>
           </a>
-          <a href="https://instagram.com/probe_ece" target="_blank" rel="noopener noreferrer" aria-label="PROBE on Instagram" title="Instagram">
+          <a href="https://www.instagram.com/probe.nitt?jplx=MmhoMnNrZnRhb2tv" target="_blank" rel="noopener noreferrer" aria-label="PROBE on Instagram" title="Instagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="6" />
               <circle cx="12" cy="12" r="4.6" />
               <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" stroke="none" />
             </svg>
           </a>
-          <a href="https://linkedin.com/company/probe-ece" target="_blank" rel="noopener noreferrer" aria-label="PROBE on LinkedIn" title="LinkedIn">
+          <a href="https://www.linkedin.com/company/probe-nit-trichy/home/" target="_blank" rel="noopener noreferrer" aria-label="PROBE on LinkedIn" title="LinkedIn">
             <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
               <path d="M4 0h16a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4ZM6.2 4.5a1.9 1.9 0 1 0 .001 0ZM4.5 9.6h3.4v9.9H4.5ZM10 9.6h3.2v1.5c.6-1.1 1.8-1.8 3.3-1.8 2.9 0 3.6 1.9 3.6 4.4v5.8h-3.4v-5.1c0-1.2-.1-2.4-1.6-2.4s-1.7 1.1-1.7 2.3v5.2H10Z" />
             </svg>
           </a>
-          <a href="https://youtube.com/@probe-ece" target="_blank" rel="noopener noreferrer" aria-label="PROBE on YouTube" title="YouTube">
+          <a href="https://www.youtube.com/@eceanitt" target="_blank" rel="noopener noreferrer" aria-label="PROBE on YouTube" title="YouTube">
             <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
               <path d="M6 3.5h12a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5ZM10 8.3v7.4L15.6 12Z" />
             </svg>
           </a>
-          <a href="https://facebook.com/probe.ece" target="_blank" rel="noopener noreferrer" aria-label="PROBE on Facebook" title="Facebook">
+          <a href="https://www.facebook.com/Probe.NITT/" target="_blank" rel="noopener noreferrer" aria-label="PROBE on Facebook" title="Facebook">
             <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
               <path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24ZM13.3 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.5v3h2.8V21Z" />
             </svg>
