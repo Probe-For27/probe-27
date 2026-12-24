@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { STAY_FEE, STAY_WIDGETS } from '@/lib/probe-data';
+import { HOSTELS, STAY_FEE, STAY_WIDGETS } from '@/lib/probe-data';
 import { KonfhubWidgetModal, type KonfhubWidgetTarget } from '@/components/KonfhubWidgetModal';
+import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
 export function StayClient() {
   const { data: session } = useSession();
@@ -16,6 +17,7 @@ export function StayClient() {
   });
   const [err, setErr] = useState('');
   const [widgetModal, setWidgetModal] = useState<KonfhubWidgetTarget | null>(null);
+  const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
 
   useEffect(() => {
     if (!session?.user?.email) {
@@ -165,51 +167,51 @@ export function StayClient() {
             <div className="gl-box rv">
               <h4>Hostels for boys</h4>
               <ul>
-                <li>
-                  <a href="https://maps.app.goo.gl/bwDk3zk1U1mbFrnSA" target="_blank" rel="noopener noreferrer">
-                    Aquamarine A
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/ksvZ5Qmvgw6HFGXg9" target="_blank" rel="noopener noreferrer">
-                    Zircon A
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/FoTsgFWg4QDYaQWd9" target="_blank" rel="noopener noreferrer">
-                    Zircon B
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/5NUnR1R4CET68LHi6" target="_blank" rel="noopener noreferrer">
-                    Zircon C
-                  </a>
-                </li>
+                {HOSTELS.boys.map((h) => (
+                  <li key={h.name}>
+                    <button
+                      type="button"
+                      className="gl-hostel-btn"
+                      aria-label={`View map for ${h.name}`}
+                      onClick={() =>
+                        setMapModal({
+                          title: 'Hostel for boys',
+                          venue: h.name,
+                          url: h.embedUrl,
+                          mapsLink: h.mapsLink,
+                        })
+                      }
+                    >
+                      <span>{h.name}</span>
+                      <small>View map ↗</small>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="gl-box rv" style={{ '--d': '.08s' } as React.CSSProperties}>
               <h4>Hostels for girls</h4>
               <ul>
-                <li>
-                  <a href="https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6" target="_blank" rel="noopener noreferrer">
-                    Opal A
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6" target="_blank" rel="noopener noreferrer">
-                    Opal B
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6" target="_blank" rel="noopener noreferrer">
-                    Opal E
-                  </a>
-                </li>
-                <li>
-                  <a href="https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6" target="_blank" rel="noopener noreferrer">
-                    Opal F
-                  </a>
-                </li>
+                {HOSTELS.girls.map((h) => (
+                  <li key={h.name}>
+                    <button
+                      type="button"
+                      className="gl-hostel-btn"
+                      aria-label={`View map for ${h.name}`}
+                      onClick={() =>
+                        setMapModal({
+                          title: 'Hostel for girls',
+                          venue: h.name,
+                          url: h.embedUrl,
+                          mapsLink: h.mapsLink,
+                        })
+                      }
+                    >
+                      <span>{h.name}</span>
+                      <small>View map ↗</small>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -349,6 +351,7 @@ export function StayClient() {
       </section>
 
       <KonfhubWidgetModal target={widgetModal} onClose={() => setWidgetModal(null)} />
+      <VenueMapModal target={mapModal} onClose={() => setMapModal(null)} />
     </>
   );
 }

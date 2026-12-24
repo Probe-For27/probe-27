@@ -6,6 +6,8 @@ export interface VenueMapTarget {
   title: string;
   venue: string;
   url: string;
+  /** Optional direct Google Maps link for the "Open in Maps" button */
+  mapsLink?: string;
 }
 
 interface VenueMapModalProps {
@@ -38,9 +40,11 @@ export function VenueMapModal({ target, onClose }: VenueMapModalProps) {
 
   if (!target) return null;
 
-  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${target.venue.split(' - ')[0]} NIT Tiruchirappalli`
-  )}`;
+  const mapsSearchUrl =
+    target.mapsLink ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${target.venue.split(' - ')[0]} NIT Tiruchirappalli`
+    )}`;
 
   return (
     <dialog
@@ -59,7 +63,7 @@ export function VenueMapModal({ target, onClose }: VenueMapModalProps) {
         &times;
       </button>
       <h2 id="venueMapDlgT">{target.venue}</h2>
-      <div className="reg-dlg-bar">
+      {/* <div className="reg-dlg-bar">
         <span>{target.title}</span>
         <a
           className="btn sm ghost reg-dlg-ext"
@@ -72,18 +76,24 @@ export function VenueMapModal({ target, onClose }: VenueMapModalProps) {
             <path d="M7 17 17 7M8 7h9v9" />
           </svg>
         </a>
-      </div>
+      </div> */}
       <div className="reg-dlg-body">
-        <iframe
-          src={target.url}
-          title={`Map for ${target.venue}`}
-          width="600"
-          height="450"
-          style={{ border: 0, width: '100%', height: 420 }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+        {target.url ? (
+          <iframe
+            src={target.url}
+            title={`Map for ${target.venue}`}
+            width="600"
+            height="450"
+            style={{ border: 0, width: '100%', height: 420 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <div className="map-empty">
+            Map embed link will be added soon. Use <strong>Open in Maps</strong> above to view directions.
+          </div>
+        )}
       </div>
     </dialog>
   );

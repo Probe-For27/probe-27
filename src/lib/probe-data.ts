@@ -50,6 +50,70 @@ export const VENUE_MAP_URLS: Record<string, string> = {
   'GJCH Hall 1': GJCH_HALL_1_MAP_URL,
 };
 
+/** Hostel Google Maps embed URLs. Replace each empty string with the real Google Maps embed URL. */
+const AQUAMARINE_A_MAP_URL =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.567257305291!2d78.8184211!3d10.7677962!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d48700dc59f%3A0xe417e1d75ddff012!2sQR99%2B39M%20Aquamarine%20A%2C%20NIT%2C%20Tiruchirappalli%2C%20Valavanthankottai%2C%20Tamil%20Nadu%20620015!5e0!3m2!1sen!2sin!4v1798108902052!5m2!1sen!2sin';
+const ZIRCON_A_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d995.8336610818473!2d78.81680305102427!3d10.765726360391144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d487359d28d%3A0x79067673d03315b5!2sZircon%20A%2C%20Tamil%20Nadu%20620015!5e0!3m2!1sen!2sin!4v1798109297526!5m2!1sen!2sin" ;
+const ZIRCON_B_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d995.8336610818473!2d78.81680305102427!3d10.765726360391144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d487359d28d%3A0x79067673d03315b5!2sZircon%20A%2C%20Tamil%20Nadu%20620015!5e0!3m2!1sen!2sin!4v1798109297526!5m2!1sen!2sin";
+const ZIRCON_C_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1140.8171094273446!2d78.81707780693255!3d10.766438162911907!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d487359d28d%3A0xd9c38359d8e5741!2sZircon%20C%2C%20Tamil%20Nadu%20620015!5e0!3m2!1sen!2sin!4v1798109369107!5m2!1sen!2sin";
+const OPAL_A_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1286.8750342222702!2d78.82028621189762!3d10.757432387614966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0019dbb517%3A0xd7e8c0b0075f4da8!2sOpal%2C%20NITT!5e0!3m2!1sen!2sin!4v1798109435085!5m2!1sen!2sin";
+const OPAL_B_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1286.8750342222702!2d78.82028621189762!3d10.757432387614966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0019dbb517%3A0xd7e8c0b0075f4da8!2sOpal%2C%20NITT!5e0!3m2!1sen!2sin!4v1798109435085!5m2!1sen!2sin";
+const OPAL_E_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1286.8750342222702!2d78.82028621189762!3d10.757432387614966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0019dbb517%3A0xd7e8c0b0075f4da8!2sOpal%2C%20NITT!5e0!3m2!1sen!2sin!4v1798109435085!5m2!1sen!2sin";
+const OPAL_F_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1286.8750342222702!2d78.82028621189762!3d10.757432387614966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0019dbb517%3A0xd7e8c0b0075f4da8!2sOpal%2C%20NITT!5e0!3m2!1sen!2sin!4v1798109435085!5m2!1sen!2sin";
+
+export interface HostelItem {
+  name: string;
+  embedUrl: string;
+  mapsLink: string;
+}
+
+export const HOSTELS: Record<'boys' | 'girls', HostelItem[]> = {
+  boys: [
+    {
+      name: 'Aquamarine A',
+      embedUrl: AQUAMARINE_A_MAP_URL,
+      mapsLink: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1286.8750342222702!2d78.82028621189762!3d10.757432387614966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0019dbb517%3A0xd7e8c0b0075f4da8!2sOpal%2C%20NITT!5e0!3m2!1sen!2sin!4v1798109435085!5m2!1sen!2sin",
+    },
+    {
+      name: 'Zircon A',
+      embedUrl: ZIRCON_A_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/ksvZ5Qmvgw6HFGXg9',
+    },
+    {
+      name: 'Zircon B',
+      embedUrl: ZIRCON_B_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/FoTsgFWg4QDYaQWd9',
+    },
+    {
+      name: 'Zircon C',
+      embedUrl: ZIRCON_C_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/5NUnR1R4CET68LHi6',
+    },
+  ],
+  girls: [
+    {
+      name: 'Opal A',
+      embedUrl: OPAL_A_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6',
+    },
+    {
+      name: 'Opal B',
+      embedUrl: OPAL_B_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6',
+    },
+    {
+      name: 'Opal E',
+      embedUrl: OPAL_E_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6',
+    },
+    {
+      name: 'Opal F',
+      embedUrl: OPAL_F_MAP_URL,
+      mapsLink: 'https://maps.app.goo.gl/sLyLfbnMHcWgWvjK6',
+    },
+  ],
+};
+
 /**
  * Single source of truth for all workshops.
  * To add a new workshop, duplicate one entry below and paste its KonfHub <iframe> in `widget`.

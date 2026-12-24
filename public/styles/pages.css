@@ -734,16 +734,37 @@ select:invalid{color:var(--mute)}
 .gl-row{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px 40px;align-items:start;padding:28px 36px;border-top:1px solid var(--line)}
 .gl-row:first-child{border-top:0}
 .gl-row h4{padding-top:3px;font:700 14px/1.4 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--q2)}
-.gl-row-highlight{background:linear-gradient(90deg,rgba(50,83,220,.24),rgba(50,83,220,.08) 60%,rgba(10,18,54,.08));border-top:1px solid rgba(111,139,255,.42);border-bottom:1px solid rgba(111,139,255,.42);box-shadow:inset 4px 0 0 #6f8bff}
+.gl-row-highlight{background:linear-gradient(90deg,rgba(251,191,36,.2),rgba(251,191,36,.07) 60%,rgba(10,18,54,.08));border-top:1px solid rgba(251,191,36,.5);border-bottom:1px solid rgba(251,191,36,.5);box-shadow:inset 4px 0 0 #fbbf24;animation:goldBlink 1.8s ease-in-out infinite}
 .gl-row-highlight + .gl-row{border-top:0}
 .gl-row-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.gl-row-highlight h4{padding-top:0;color:#a9bcff}
-.gl-imp-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid rgba(125,224,255,.45);background:rgba(125,224,255,.14);color:#bdefff;font:700 10.5px/1 Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.gl-row-highlight .gl-p{color:#e4eaff}
-.gl-row-highlight .gl-p b{color:#a9d8ff}
+.gl-row-highlight h4{padding-top:0;color:#ffd970}
+.gl-imp-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,217,112,.65);background:rgba(251,191,36,.2);color:#ffe9a8;font:700 10.5px/1 Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;animation:goldBadgeBlink 1.8s ease-in-out infinite}
+.gl-row-highlight .gl-p{color:#fff7df}
+.gl-row-highlight .gl-p b{color:#ffe9a8}
 .gl-row-highlight .gl-p strong{color:#fff;font-weight:700}
-.gl-row-highlight .gl-list li{color:#edf1ff}
-.gl-row-highlight .gl-list li::before{background:#7de0ff}
+.gl-row-highlight .gl-list li{color:#fdf8e8}
+.gl-row-highlight .gl-list li::before{background:#fbbf24}
+@keyframes goldBlink{
+  0%,100%{
+    background:linear-gradient(90deg,rgba(251,191,36,.09),rgba(251,191,36,.03) 60%,rgba(10,18,54,.08));
+    border-top-color:rgba(251,191,36,.32);
+    border-bottom-color:rgba(251,191,36,.32);
+    box-shadow:inset 4px 0 0 rgba(251,191,36,.65);
+  }
+  50%{
+    background:linear-gradient(90deg,rgba(255,204,51,.30),rgba(251,191,36,.12) 65%,rgba(10,18,54,.12));
+    border-top-color:rgba(255,224,120,.88);
+    border-bottom-color:rgba(255,224,120,.88);
+    box-shadow:inset 4px 0 0 #ffd970,inset 0 0 28px rgba(251,191,36,.24);
+  }
+}
+@keyframes goldBadgeBlink{
+  0%,100%{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4);color:#ffe49a;box-shadow:none}
+  50%{background:rgba(255,204,51,.34);border-color:#ffe49a;color:#fff7d6;box-shadow:0 0 12px rgba(251,191,36,.5)}
+}
+@media(prefers-reduced-motion:reduce){
+  .gl-row-highlight,.gl-imp-badge{animation:none}
+}
 .gl-list{list-style:none;padding:0;display:grid;gap:10px}
 .gl-list li{position:relative;padding-left:20px;color:#dfe5ff;font-size:16.5px;line-height:1.55}
 .gl-list li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--q2)}
@@ -765,6 +786,11 @@ select:invalid{color:var(--mute)}
 .gl-box li:first-child{border-top:0;padding-top:0}
 .gl-box li a{color:#dfe5ff;text-decoration:none;transition:color .2s}
 .gl-box li a:hover,.gl-box li a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.gl-hostel-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;color:#dfe5ff;font:inherit;font-size:16.5px;text-align:left;cursor:pointer;transition:color .2s}
+.gl-hostel-btn small{color:#9eb2ff;font:600 12.5px/1 Figtree,sans-serif;white-space:nowrap}
+.gl-hostel-btn:hover,.gl-hostel-btn:focus-visible{color:#fff;outline:none}
+.gl-hostel-btn:hover span,.gl-hostel-btn:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+.map-empty{padding:48px 24px;border:1px dashed var(--line);border-radius:14px;background:rgba(10,18,54,.55);color:#aeb7d6;font-size:15px;text-align:center}
 @media(max-width:760px){
   .gl-row{grid-template-columns:1fr;padding:22px 20px}
   .gl-foot{padding:20px}
