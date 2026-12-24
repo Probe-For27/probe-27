@@ -32,8 +32,19 @@ export async function GET() {
     return NextResponse.json({
       ok: true,
       profile: null,
+      draft: {
+        name: user.name || '',
+        college: user.college || '',
+        roll: user.roll || '',
+        dept: user.dept || '',
+        year: user.year || '',
+        phone: user.phone || '',
+        city: user.city || '',
+        state: user.state || '',
+      },
       avatarIndex: user.avatarIndex ?? null,
       provider: user.provider,
+      hasPassword: Boolean(user.passwordHash),
     });
   }
 
@@ -52,6 +63,7 @@ export async function GET() {
     },
     avatarIndex: user.avatarIndex ?? null,
     provider: user.provider,
+    hasPassword: Boolean(user.passwordHash),
   });
 }
 

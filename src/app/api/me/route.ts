@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
-import { Registration, Order, StayRequest } from '@/models';
+import { Registration, Order, StayRequest, CampusAmbassador } from '@/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +15,11 @@ export async function GET() {
   const email = session.user.email.toLowerCase();
   await connectDB();
 
-  const [regs, orders, stays] = await Promise.all([
+  const [regs, orders, stays, ambassador] = await Promise.all([
     Registration.find({ userEmail: email }).sort({ createdAt: -1 }).lean(),
     Order.find({ userEmail: email }).sort({ createdAt: -1 }).lean(),
     StayRequest.find({ userEmail: email }).sort({ createdAt: -1 }).lean(),
+    CampusAmbassador.findOne({ userEmail: email }).lean(),
   ]);
 
   return NextResponse.json({
@@ -51,5 +52,20 @@ export async function GET() {
       paid: s.paid,
       time: s.createdAt?.toISOString() || '',
     })),
+    ambassador: ambassador
+      ? {
+          id: ambassador.applicationId,
+          name: ambassador.name,
+          phone: ambassador.phone,
+          contact2: ambassador.contact2 || '',
+          college: ambassador.college,
+          city: ambassador.city,
+          dept: ambassador.dept,
+          year: ambassador.year,
+          status: ambassador.status,
+          emailSent: Boolean(ambassador.emailSent),
+          time: ambassador.createdAt?.toISOString() || '',
+        }
+      : null,
   });
 }

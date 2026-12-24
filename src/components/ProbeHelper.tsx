@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 
-const EMAIL = 'eceaprobe@gmail.com';
+const EMAIL = 'ecea.nitt@gmail.com';
 const START = new Date('2027-02-04T14:30:00+05:30').getTime();
 const END = new Date('2027-02-08T00:00:00+05:30').getTime();
 

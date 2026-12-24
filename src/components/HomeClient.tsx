@@ -541,7 +541,7 @@ export function HomeClient() {
           <h2 className="hx-title" aria-label="SILICON-VERSE">
             <span className="hx-l  ">
               <i>
-                <DeflectText text="SILICON-VERSE" />
+                <DeflectText text="SILICONVERSE" />
               </i>
             </span>
             <span className="hx-l">

@@ -48,7 +48,7 @@ export default function CodeOfConductPage() {
           <h3>Report a problem</h3>
           <p>
             If you experience or see behaviour that breaks this code, tell any volunteer or organiser, or contact us directly at{' '}
-            <a href="mailto:eceaprobe@gmail.com">eceaprobe@gmail.com</a> or <a href="tel:+917416162856">+91 74161 62856</a>. We will treat reports seriously and keep them as confidential as we can.
+            <a href="mailto:ecea.nitt@gmail.com">ecea.nitt@gmail.com</a> or <a href="tel:+917416162856">+91 74161 62856</a>. We will treat reports seriously and keep them as confidential as we can.
           </p>
           <h3>Consequences</h3>
           <p>

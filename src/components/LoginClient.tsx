@@ -59,6 +59,20 @@ interface CertRow {
   issuedAt?: string;
 }
 
+interface AmbassadorRow {
+  id: string;
+  name: string;
+  phone: string;
+  contact2: string;
+  college: string;
+  city: string;
+  dept: string;
+  year: string;
+  status: 'In Review' | 'Selected' | 'Rejected' | string;
+  emailSent: boolean;
+  time: string;
+}
+
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
 const when = (s: string) => {
   const d = new Date(String(s || ''));
@@ -347,7 +361,7 @@ function ChipLogoCanvas() {
 export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
   const { data: session, status, update } = useSession();
   const router = useRouter();
-  const [tab, setTab] = useState<'login' | 'signup'>('login');
+  const [tab, setTab] = useState<'login' | 'signup' | 'forgot'>('login');
   const [nextUrl, setNextUrl] = useState('');
   const [view, setView] = useState<'account' | 'settings'>('account');
   const [editing, setEditing] = useState(false);
@@ -355,13 +369,18 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
   // Forms
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [signupForm, setSignupForm] = useState({ first: '', last: '', email: '', password: '' });
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotMsg, setForgotMsg] = useState('');
+  const [forgotErr, setForgotErr] = useState('');
   const [loginErr, setLoginErr] = useState('');
   const [signupErr, setSignupErr] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Account data from MongoDB
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileDraft, setProfileDraft] = useState<Partial<Profile> | null>(null);
   const [provider, setProvider] = useState<'credentials' | 'google'>('credentials');
+  const [hasPassword, setHasPassword] = useState(false);
   const [avatarIdx, setAvatarIdx] = useState<number>(0);
   const [pfForm, setPfForm] = useState({
     first: '',
@@ -379,6 +398,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [stays, setStays] = useState<StayRow[]>([]);
   const [certs, setCerts] = useState<CertRow[]>([]);
+  const [ambassador, setAmbassador] = useState<AmbassadorRow | null>(null);
   const [admit, setAdmit] = useState<{ html: string; count: number; ids: string[]; pending: number } | null>(null);
   const [admitLoading, setAdmitLoading] = useState(false);
 
@@ -391,7 +411,9 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
     const params = new URLSearchParams(window.location.search);
     const n = params.get('next') || '';
     if (n && n.startsWith('/') && !n.startsWith('//')) setNextUrl(n);
-    if (params.get('tab') === 'signup') setTab('signup');
+    const urlTab = params.get('tab');
+    if (urlTab === 'signup') setTab('signup');
+    else if (urlTab === 'forgot') setTab('forgot');
 
     const syncHash = () => setView(window.location.hash === '#settings' ? 'settings' : 'account');
     syncHash();
@@ -408,25 +430,39 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
       ]);
       if (prRes.ok) {
         setProvider(prRes.provider || 'credentials');
+        setHasPassword(Boolean(prRes.hasPassword));
         const email = session?.user?.email?.toLowerCase() || '';
         setAvatarIdx(avatarIndexForEmail(email, prRes.avatarIndex));
         if (prRes.profile) {
           setProfile(prRes.profile);
+          setProfileDraft(null);
           if (nextUrl) {
             router.replace(nextUrl);
             return;
           }
         } else {
           setProfile(null);
-          const nm = String(session?.user?.name || '').trim().split(/\s+/);
-          setPfForm((f) => ({ ...f, first: nm[0] || '', last: nm.slice(1).join(' ') || '' }));
-          setEditing(true);
+          const draft = prRes.draft || {};
+          setProfileDraft(prRes.draft || null);
+          const nm = String(draft.name || session?.user?.name || '').trim().split(/\s+/);
+          setPfForm((f) => ({
+            first: f.first || nm[0] || '',
+            last: f.last || nm.slice(1).join(' ') || '',
+            college: f.college || draft.college || '',
+            roll: f.roll || draft.roll || '',
+            dept: f.dept || draft.dept || '',
+            year: f.year || draft.year || '',
+            phone: f.phone || draft.phone || '',
+            city: f.city || draft.city || '',
+            state: f.state || draft.state || '',
+          }));
         }
       }
       if (meRes.ok) {
         setRegs(meRes.regs || []);
         setOrders(meRes.orders || []);
         setStays(meRes.stays || []);
+        setAmbassador(meRes.ambassador || null);
       }
       if (certRes.ok) {
         setCerts(certRes.certs || []);
@@ -455,6 +491,42 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, session?.user?.email]);
 
+  useEffect(() => {
+    const onAmbUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<AmbassadorRow>).detail;
+      if (detail) setAmbassador(detail);
+      fetch('/api/profile', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((prRes) => {
+          if (!prRes?.ok) return;
+          if (prRes.profile) {
+            setProfile(prRes.profile);
+            setProfileDraft(null);
+          } else if (prRes.draft) {
+            const draft = prRes.draft;
+            setProfileDraft(draft);
+            const nm = String(draft.name || '').trim().split(/\s+/);
+            setPfForm((f) => ({
+              first: f.first || nm[0] || '',
+              last: f.last || nm.slice(1).join(' ') || '',
+              college: f.college || draft.college || '',
+              roll: f.roll || draft.roll || '',
+              dept: f.dept || draft.dept || '',
+              year: f.year || draft.year || '',
+              phone: f.phone || draft.phone || '',
+              city: f.city || draft.city || '',
+              state: f.state || draft.state || '',
+            }));
+          }
+        })
+        .catch(() => {
+          // ignore
+        });
+    };
+    window.addEventListener('probe:ambassador-updated', onAmbUpdated);
+    return () => window.removeEventListener('probe:ambassador-updated', onAmbUpdated);
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginErr('');
@@ -468,6 +540,53 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
     if (res?.error) {
       setLoginErr(res.error || 'Invalid email or password.');
     }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotErr('');
+    setForgotMsg('');
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail.trim().toLowerCase() }),
+      });
+      const data = await res.json();
+      if (!data?.ok) {
+        setForgotErr(data?.error || 'Could not send reset link. Please try again.');
+      } else {
+        setForgotMsg(data.message || 'If an account exists with this email, a password reset link has been sent.');
+      }
+    } catch {
+      setForgotErr('Network error. Please try again.');
+    }
+    setBusy(false);
+  };
+
+  const handleSendSetPasswordEmail = async () => {
+    const email = session?.user?.email?.trim().toLowerCase();
+    if (!email) return;
+    setPwErr('');
+    setPwOk('');
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!data?.ok) {
+        setPwErr(data?.error || 'Could not send email right now. Please try again.');
+      } else {
+        setPwOk(`Password setup link sent to ${email}. Check your inbox (and spam folder).`);
+      }
+    } catch {
+      setPwErr('Network error. Please try again.');
+    }
+    setBusy(false);
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -518,6 +637,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
       const j = await res.json();
       if (!j.ok) throw new Error(j.error || 'Could not save. Try again.');
       setProfile(j.profile);
+      setProfileDraft(null);
       setEditing(false);
       await update({ name: fullName, profileDone: true });
       if (nextUrl) {
@@ -604,24 +724,26 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
     }
   };
 
+  const displayProfile = profile || profileDraft;
+
   const openEditProfile = () => {
-    const nm = String(profile?.name || session?.user?.name || '').trim().split(/\s+/);
+    const nm = String(displayProfile?.name || session?.user?.name || '').trim().split(/\s+/);
     setPfForm({
       first: nm[0] || '',
       last: nm.slice(1).join(' ') || '',
-      college: profile?.college || '',
-      roll: profile?.roll || '',
-      dept: profile?.dept || '',
-      year: profile?.year || '',
-      phone: profile?.phone || '',
-      city: profile?.city || '',
-      state: profile?.state || '',
+      college: displayProfile?.college || '',
+      roll: displayProfile?.roll || '',
+      dept: displayProfile?.dept || '',
+      year: displayProfile?.year || '',
+      phone: displayProfile?.phone || '',
+      city: displayProfile?.city || '',
+      state: displayProfile?.state || '',
     });
     setPfErr('');
     setEditing(true);
   };
 
-  const fullName = profile?.name || session?.user?.name || '';
+  const fullName = displayProfile?.name || session?.user?.name || '';
   const nameParts = fullName.trim().split(/\s+/);
 
   return (
@@ -704,12 +826,70 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                       onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
                     />
                   </label>
+                  <div className="forgot-row forgot-row-end">
+                    <button
+                      type="button"
+                      className="forgot-link"
+                      onClick={() => {
+                        setForgotEmail(loginForm.email);
+                        setForgotErr('');
+                        setForgotMsg('');
+                        setTab('forgot');
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                   <button className="btn" type="submit" disabled={busy}>
                     {busy ? 'Please wait…' : 'Sign in'}
                   </button>
                   <p id="loginErr" className="err" role="alert">
                     {loginErr}
                   </p>
+                </form>
+              ) : tab === 'forgot' ? (
+                <form id="forgotF" className="authf" autoComplete="on" onSubmit={handleForgotPassword}>
+                  <p className="sub" style={{ margin: 0 }}>
+                    Enter your account email and we&rsquo;ll send a link to create a new password. Works for Google sign-in accounts too, so you can log in using both.
+                  </p>
+                  <label className="fld">
+                    Your email
+                    <input
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="Your mail"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                    />
+                  </label>
+                  <button className="btn" type="submit" disabled={busy}>
+                    {busy ? 'Sending…' : 'Send reset link'}
+                  </button>
+                  <div className="forgot-row">
+                    <button
+                      type="button"
+                      className="forgot-link"
+                      onClick={() => {
+                        setForgotErr('');
+                        setForgotMsg('');
+                        setTab('login');
+                      }}
+                    >
+                      Back to sign in
+                    </button>
+                  </div>
+                  {forgotErr && (
+                    <p className="err" role="alert">
+                      {forgotErr}
+                    </p>
+                  )}
+                  {forgotMsg && (
+                    <p className="ok-msg" role="status">
+                      {forgotMsg}
+                    </p>
+                  )}
                 </form>
               ) : (
                 <form id="signupF" className="authf" autoComplete="on" onSubmit={handleSignup}>
@@ -841,7 +1021,30 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                 <Avatar email={session.user.email || ''} index={avatarIdx} size="lg" />
               </div>
               <div>
-                <h2 id="aName">{fullName}</h2>
+                <div className="acct-name-row">
+                  <h2 id="aName">{fullName}</h2>
+                  <button
+                    type="button"
+                    className={`ca-pill${ambassador ? ' applied' : ''}`}
+                    aria-label={
+                      ambassador
+                        ? `College Ambassador status: ${ambassador.status === 'Selected' ? 'Ambassador · Selected' : ambassador.status === 'Rejected' ? 'Ambassador · Closed' : 'Applied · In review'}`
+                        : 'Apply for ambassador'
+                    }
+                    onClick={() => window.dispatchEvent(new Event('probe:open-ambassador'))}
+                  >
+                    <span className="ca-dot" aria-hidden="true" />
+                    <span>
+                      {ambassador
+                        ? ambassador.status === 'Selected'
+                          ? 'Ambassador · Selected'
+                          : ambassador.status === 'Rejected'
+                            ? 'Ambassador · Closed'
+                            : 'Applied'
+                        : 'Apply for ambassador'}
+                    </span>
+                  </button>
+                </div>
                 <p id="aMail" className="sub">
                   {session.user.email}
                 </p>
@@ -864,13 +1067,13 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                     ['First name', nameParts[0] || ''],
                     ['Last name', nameParts.slice(1).join(' ')],
                     ['Email', session.user.email || ''],
-                    ['College', profile?.college || ''],
-                    ['Roll number', profile?.roll || ''],
-                    ['Department', profile?.dept || ''],
-                    ['Year of study', profile?.year ? (/^\d$/.test(profile.year) ? `Year ${profile.year}` : profile.year) : ''],
-                    ['Phone', profile?.phone || ''],
-                    ['Home city', profile?.city || ''],
-                    ['Home state / country', profile?.state || ''],
+                    ['College', displayProfile?.college || ''],
+                    ['Roll number', displayProfile?.roll || ''],
+                    ['Department', displayProfile?.dept || ''],
+                    ['Year of study', displayProfile?.year ? (/^\d$/.test(displayProfile.year) ? `Year ${displayProfile.year}` : displayProfile.year) : ''],
+                    ['Phone', displayProfile?.phone || ''],
+                    ['Home city', displayProfile?.city || ''],
+                    ['Home state / country', displayProfile?.state || ''],
                   ].map(([k, v]) => (
                     <div key={k}>
                       <dt>{k}</dt>
@@ -878,6 +1081,54 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                     </div>
                   ))}
                 </dl>
+
+                <h3>College Ambassador</h3>
+                <div id="ambassador">
+                  {ambassador ? (
+                    <div className="acct-r">
+                      <div>
+                        <b>{ambassador.id}</b>
+                        <span className="ln">
+                          <b>College:</b> {ambassador.college} ({ambassador.city})
+                        </span>
+                        <span className="ln">
+                          <b>Department:</b> {ambassador.dept} · Year {ambassador.year}
+                        </span>
+                        <span className="ln">
+                          <b>Contact:</b> {ambassador.phone}
+                          {ambassador.contact2 ? ` / ${ambassador.contact2}` : ''}
+                        </span>
+                        {when(ambassador.time) && (
+                          <span className="ln">Applied {when(ambassador.time)}</span>
+                        )}
+                      </div>
+                      <span
+                        className={`badge${
+                          ambassador.status === 'Selected'
+                            ? ' ok'
+                            : ambassador.status === 'In Review'
+                              ? ' wait'
+                              : ''
+                        }`}
+                      >
+                        {ambassador.status === 'In Review'
+                          ? 'Applied · In review'
+                          : ambassador.status}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="acct-empty">
+                      You haven&apos;t applied yet.{' '}
+                      <button
+                        type="button"
+                        className="linkb"
+                        onClick={() => window.dispatchEvent(new Event('probe:open-ambassador'))}
+                      >
+                        Apply for college ambassador
+                      </button>
+                    </p>
+                  )}
+                </div>
 
                 <h3>Registrations</h3>
                 <div id="regs">
@@ -1079,7 +1330,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                       <h4>Change password</h4>
                     </div>
                     <p className="sub">Use at least 6 characters. You will stay signed in on this device.</p>
-                    {provider === 'credentials' ? (
+                    {hasPassword ? (
                       <form id="pwF" className="authf" onSubmit={handlePasswordChange}>
                         <label className="fld">
                           Current password
@@ -1122,7 +1373,31 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                         </p>
                       </form>
                     ) : (
-                      <p className="sub">You signed in with Google, so there is no password to change here.</p>
+                      <div className="authf">
+                        <p className="sub" style={{ margin: 0 }}>
+                          {provider === 'google'
+                            ? 'You signed in with Google. Want to sign in with email and password too? We’ll send a link to create a password.'
+                            : 'No password is set for this account yet.'}
+                        </p>
+                        <button
+                          className="btn"
+                          type="button"
+                          disabled={busy}
+                          onClick={handleSendSetPasswordEmail}
+                        >
+                          {busy ? 'Sending…' : 'Send link to set password'}
+                        </button>
+                        {pwErr && (
+                          <p className="err" role="alert">
+                            {pwErr}
+                          </p>
+                        )}
+                        {pwOk && (
+                          <p className="ok-msg" role="status">
+                            {pwOk}
+                          </p>
+                        )}
+                      </div>
                     )}
                   </section>
 

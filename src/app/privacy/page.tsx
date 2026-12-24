@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <p>We may update this policy. The date at the top shows when it last changed.</p>
           <h3>Contact</h3>
           <p>
-            Questions about privacy: <a href="mailto:eceaprobe@gmail.com">eceaprobe@gmail.com</a> or{' '}
+            Questions about privacy: <a href="mailto:ecea.nitt@gmail.com">ecea.nitt@gmail.com</a> or{' '}
             <a href="tel:+917416162856">+91 74161 62856</a>.
             <br /> See also our <Link href="/terms-and-conditions">Terms and conditions</Link> and{' '}
             <Link href="/code-of-conduct">Code of conduct</Link>.

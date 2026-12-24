@@ -86,7 +86,7 @@ export default function TermsPage() {
           <p>These terms are governed by the laws of India. Any dispute is subject to the courts at Tiruchirappalli, Tamil Nadu.</p>
           <h3>Contact us</h3>
           <p>
-            For questions about these terms, write to <a href="mailto:eceaprobe@gmail.com">eceaprobe@gmail.com</a> or call{' '}
+            For questions about these terms, write to <a href="mailto:ecea.nitt@gmail.com">ecea.nitt@gmail.com</a> or call{' '}
             <a href="tel:+917416162856">+91 74161 62856</a>.
           </p>
           <p>

@@ -15,6 +15,8 @@ export interface IUser extends Document {
   phone: string;
   city: string;
   state: string;
+  resetTokenHash?: string;
+  resetTokenExpiry?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +37,8 @@ const UserSchema = new Schema<IUser>(
     phone: { type: String, default: '', trim: true },
     city: { type: String, default: '', trim: true },
     state: { type: String, default: '', trim: true },
+    resetTokenHash: { type: String },
+    resetTokenExpiry: { type: Date },
   },
   { timestamps: true }
 );
@@ -268,3 +272,41 @@ CertificateSchema.index({ userEmail: 1, item: 1 }, { unique: true });
 
 export const Certificate: Model<ICertificate> =
   models.Certificate || model<ICertificate>('Certificate', CertificateSchema);
+
+export interface ICampusAmbassador extends Document {
+  applicationId: string;
+  userEmail: string;
+  name: string;
+  phone: string;
+  contact2: string;
+  college: string;
+  city: string;
+  dept: string;
+  year: string;
+  promotionIdea: string;
+  status: 'In Review' | 'Selected' | 'Rejected';
+  emailSent: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const CampusAmbassadorSchema = new Schema<ICampusAmbassador>(
+  {
+    applicationId: { type: String, required: true, unique: true },
+    userEmail: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    name: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    contact2: { type: String, default: '', trim: true },
+    college: { type: String, required: true, trim: true },
+    city: { type: String, required: true, trim: true },
+    dept: { type: String, required: true, trim: true },
+    year: { type: String, required: true, trim: true },
+    promotionIdea: { type: String, required: true, trim: true },
+    status: { type: String, enum: ['In Review', 'Selected', 'Rejected'], default: 'In Review' },
+    emailSent: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+export const CampusAmbassador: Model<ICampusAmbassador> =
+  models.CampusAmbassador || model<ICampusAmbassador>('CampusAmbassador', CampusAmbassadorSchema);

@@ -48,7 +48,7 @@ export function Footer() {
             </div>
             <div>
               <span>Email</span>
-              <a href="mailto:eceaprobe@gmail.com">eceaprobe@gmail.com</a>
+              <a href="mailto:ecea.nitt@gmail.com">ecea.nitt@gmail.com</a>
             </div>
             <div>
               <span>Phone</span>

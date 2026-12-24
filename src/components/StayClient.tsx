@@ -156,7 +156,7 @@ export function StayClient() {
             </div>
             <p className="gl-foot">
               For queries, contact the PROBE Hospitality Team at{' '}
-              <a href="mailto:eceaprobe@gmail.com">eceaprobe@gmail.com</a>.
+              <a href="mailto:ecea.nitt@gmail.com">ecea.nitt@gmail.com</a>.
             </p>
           </div>
 
