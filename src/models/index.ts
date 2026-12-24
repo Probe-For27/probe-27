@@ -284,7 +284,7 @@ export interface ICampusAmbassador extends Document {
   dept: string;
   year: string;
   promotionIdea: string;
-  status: 'In Review' | 'Selected' | 'Rejected';
+  status: 'Confirmed' | 'In Review' | 'Selected' | 'Rejected';
   emailSent: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -302,7 +302,7 @@ const CampusAmbassadorSchema = new Schema<ICampusAmbassador>(
     dept: { type: String, required: true, trim: true },
     year: { type: String, required: true, trim: true },
     promotionIdea: { type: String, required: true, trim: true },
-    status: { type: String, enum: ['In Review', 'Selected', 'Rejected'], default: 'In Review' },
+    status: { type: String, enum: ['Confirmed', 'In Review', 'Selected', 'Rejected'], default: 'Confirmed' },
     emailSent: { type: Boolean, default: false },
   },
   { timestamps: true }

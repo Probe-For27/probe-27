@@ -61,6 +61,8 @@ export function AmbassadorWidget() {
     promotionIdea: '',
   });
   const [prefillEmail, setPrefillEmail] = useState('');
+  const [whatsappGroupLink, setWhatsappGroupLink] = useState('');
+  const [whatsappQrDataUrl, setWhatsappQrDataUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState('');
   const [emailSent, setEmailSent] = useState<boolean | null>(null);
@@ -88,6 +90,8 @@ export function AmbassadorWidget() {
         if (!data?.ok) return;
 
         setApplication(data.application || null);
+        if (data.whatsappGroupLink) setWhatsappGroupLink(data.whatsappGroupLink);
+        if (data.whatsappQrDataUrl) setWhatsappQrDataUrl(data.whatsappQrDataUrl);
         applyPrefill(data.prefill || null);
         setLoaded(true);
 
@@ -133,6 +137,7 @@ export function AmbassadorWidget() {
     const onOpenEvent = () => {
       setErr('');
       if (application) {
+        if (!whatsappQrDataUrl || !whatsappGroupLink) fetchState(false);
         setStep('done');
       } else if (status === 'authenticated') {
         fetchState(false);
@@ -144,7 +149,7 @@ export function AmbassadorWidget() {
     };
     window.addEventListener('probe:open-ambassador', onOpenEvent);
     return () => window.removeEventListener('probe:open-ambassador', onOpenEvent);
-  }, [application, status, fetchState]);
+  }, [application, status, fetchState, whatsappQrDataUrl, whatsappGroupLink]);
 
   useEffect(() => {
     const d = dlgRef.current;
@@ -179,6 +184,7 @@ export function AmbassadorWidget() {
   const openFromFab = () => {
     setErr('');
     if (application) {
+      if (!whatsappQrDataUrl || !whatsappGroupLink) fetchState(false);
       setStep('done');
     } else {
       if (status === 'authenticated') fetchState(false);
@@ -211,6 +217,8 @@ export function AmbassadorWidget() {
       if (!data?.ok) {
         if (data?.application) {
           setApplication(data.application);
+          if (data.whatsappGroupLink) setWhatsappGroupLink(data.whatsappGroupLink);
+          if (data.whatsappQrDataUrl) setWhatsappQrDataUrl(data.whatsappQrDataUrl);
           setStep('done');
           window.dispatchEvent(new CustomEvent('probe:ambassador-updated', { detail: data.application }));
         } else {
@@ -218,6 +226,8 @@ export function AmbassadorWidget() {
         }
       } else {
         setApplication(data.application);
+        if (data.whatsappGroupLink) setWhatsappGroupLink(data.whatsappGroupLink);
+        if (data.whatsappQrDataUrl) setWhatsappQrDataUrl(data.whatsappQrDataUrl);
         setEmailSent(Boolean(data.emailSent));
         setStep('done');
         window.dispatchEvent(new CustomEvent('probe:ambassador-updated', { detail: data.application }));
@@ -233,7 +243,7 @@ export function AmbassadorWidget() {
       ? 'Ambassador · Selected'
       : application?.status === 'Rejected'
         ? 'Ambassador · Closed'
-        : 'Applied · In review';
+        : 'Ambassador · Confirmed';
 
   return (
     <>
@@ -477,16 +487,49 @@ export function AmbassadorWidget() {
                   ? 'Selected'
                   : application.status === 'Rejected'
                     ? 'Application closed'
-                    : 'Applied · In review'}
+                    : 'Confirmed'}
               </span>
-              <h2 id="caDlgTitle">Application submitted!</h2>
+              <h2 id="caDlgTitle">Application confirmed!</h2>
               <p className="ca-copy">
                 Application ID: <strong>{application.id}</strong>
                 <br />
-                Your College Ambassador application is currently{' '}
-                <strong>{application.status === 'In Review' ? 'Applied and in review' : application.status}</strong>.
-                Please wait while we declare the results—if selected, you will receive a congratulations email and be added to our WhatsApp group.
+                <strong>Please join the WhatsApp group for further details using the QR code or link below.</strong>
               </p>
+              <div className="ca-wa-box">
+                {whatsappQrDataUrl && (
+                  <>
+                    <div className="ca-wa-qr-wrap">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className="ca-wa-qr"
+                        src={whatsappQrDataUrl}
+                        alt="PROBE Campus Ambassador WhatsApp group QR code"
+                      />
+                    </div>
+                    <p className="ca-wa-caption">Scan this QR code using the WhatsApp camera or tap the button below</p>
+                  </>
+                )}
+                {whatsappGroupLink && (
+                  <>
+                    <a
+                      className="btn ca-wa-btn"
+                      href={whatsappGroupLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Join WhatsApp Group
+                    </a>
+                    <a
+                      className="ca-wa-link"
+                      href={whatsappGroupLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {whatsappGroupLink}
+                    </a>
+                  </>
+                )}
+              </div>
               {emailSent === false && (
                 <p className="ca-note" style={{ color: '#ffe49a' }}>
                   Your application is saved, though the confirmation email could not be sent right now.
@@ -494,7 +537,7 @@ export function AmbassadorWidget() {
               )}
               {emailSent === true && (
                 <p className="ca-note" style={{ color: '#9ff5c8' }}>
-                  Confirmation email sent to {session?.user?.email}.
+                  Confirmation email with the WhatsApp group QR and link sent to {session?.user?.email}.
                 </p>
               )}
               <div className="wel-cta ca-cta">

@@ -68,7 +68,7 @@ interface AmbassadorRow {
   city: string;
   dept: string;
   year: string;
-  status: 'In Review' | 'Selected' | 'Rejected' | string;
+  status: 'Confirmed' | 'In Review' | 'Selected' | 'Rejected' | string;
   emailSent: boolean;
   time: string;
 }
@@ -1028,7 +1028,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                     className={`ca-pill${ambassador ? ' applied' : ''}`}
                     aria-label={
                       ambassador
-                        ? `College Ambassador status: ${ambassador.status === 'Selected' ? 'Ambassador · Selected' : ambassador.status === 'Rejected' ? 'Ambassador · Closed' : 'Applied · In review'}`
+                        ? `College Ambassador status: ${ambassador.status === 'Selected' ? 'Ambassador · Selected' : ambassador.status === 'Rejected' ? 'Ambassador · Closed' : 'Ambassador · Confirmed'} — view WhatsApp QR and link`
                         : 'Apply for ambassador'
                     }
                     onClick={() => window.dispatchEvent(new Event('probe:open-ambassador'))}
@@ -1040,7 +1040,7 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                           ? 'Ambassador · Selected'
                           : ambassador.status === 'Rejected'
                             ? 'Ambassador · Closed'
-                            : 'Applied'
+                            : 'Ambassador · Confirmed'
                         : 'Apply for ambassador'}
                     </span>
                   </button>
@@ -1101,19 +1101,27 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
                         {when(ambassador.time) && (
                           <span className="ln">Applied {when(ambassador.time)}</span>
                         )}
+                        <span className="ln">
+                          Please join the WhatsApp group for further details.{' '}
+                          <button
+                            type="button"
+                            className="linkb"
+                            onClick={() => window.dispatchEvent(new Event('probe:open-ambassador'))}
+                          >
+                            View QR &amp; group link
+                          </button>
+                        </span>
                       </div>
                       <span
                         className={`badge${
-                          ambassador.status === 'Selected'
+                          ambassador.status === 'Selected' ||
+                          ambassador.status === 'Confirmed' ||
+                          ambassador.status === 'In Review'
                             ? ' ok'
-                            : ambassador.status === 'In Review'
-                              ? ' wait'
-                              : ''
+                            : ''
                         }`}
                       >
-                        {ambassador.status === 'In Review'
-                          ? 'Applied · In review'
-                          : ambassador.status}
+                        {ambassador.status === 'In Review' ? 'Confirmed' : ambassador.status}
                       </span>
                     </div>
                   ) : (

@@ -1,3 +1,5 @@
+import QRCode from 'qrcode';
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -17,11 +19,15 @@ export interface AmbassadorEmailPayload {
   year: string;
   phone: string;
   contact2?: string;
+  whatsappGroupLink?: string;
 }
+
+const AMBASSADOR_QR_CID = 'ambassador-wa-qr';
 
 /**
  * Sends a College Ambassador application confirmation email via Resend REST API.
- * Set `RESEND_API_KEY` (and optionally `RESEND_FROM_EMAIL`) in `.env.local`.
+ * Generates the WhatsApp group QR code dynamically from `WHATSAPP_GROUP_LINK`.
+ * Set `RESEND_API_KEY` (and optionally `RESEND_FROM_EMAIL` and `WHATSAPP_GROUP_LINK`) in `.env.local`.
  */
 export async function sendAmbassadorConfirmationEmail(payload: AmbassadorEmailPayload): Promise<{
   sent: boolean;
@@ -43,15 +49,38 @@ export async function sendAmbassadorConfirmationEmail(payload: AmbassadorEmailPa
   const safePhone = escapeHtml(payload.phone);
   const safeContact2 = payload.contact2 ? escapeHtml(payload.contact2) : '—';
 
-  const subject = `Application Received: PROBE 2027 College Ambassador (${payload.applicationId})`;
+  const rawWaLink = (payload.whatsappGroupLink ?? process.env.WHATSAPP_GROUP_LINK ?? '').trim();
+  const waLink = /^https?:\/\//i.test(rawWaLink) ? rawWaLink : '';
+  const safeWaLink = waLink ? escapeHtml(waLink) : '';
+
+  let qrAttachment: { filename: string; content: string; content_id: string } | null = null;
+  if (waLink) {
+    try {
+      const qrBuffer = await QRCode.toBuffer(waLink, {
+        type: 'png',
+        width: 260,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+      });
+      qrAttachment = {
+        filename: 'whatsapp-group-qr.png',
+        content: qrBuffer.toString('base64'),
+        content_id: AMBASSADOR_QR_CID,
+      };
+    } catch (err) {
+      console.warn('[Resend] Could not generate ambassador WhatsApp QR code:', (err as Error).message);
+    }
+  }
+
+  const subject = `Confirmed: PROBE 2027 College Ambassador (${payload.applicationId})`;
 
   const text = [
     `Hi ${payload.name},`,
     '',
-    `Thank you for applying to become a PROBE 2027 College Ambassador! We have received your application (${payload.applicationId}) and it is currently under review.`,
+    `Your PROBE 2027 College Ambassador application (${payload.applicationId}) is confirmed!`,
     '',
-    'Please wait while our team reviews applications and declares the results.',
-    'If selected, you will receive a congratulations email and be added to our official College Ambassador WhatsApp group.',
+    'Please join the WhatsApp group for further details using the QR code or the link below:',
+    ...(waLink ? [`WhatsApp group link: ${waLink}`] : []),
     '',
     'Summary of your application:',
     `- Name: ${payload.name}`,
@@ -62,25 +91,49 @@ export async function sendAmbassadorConfirmationEmail(payload: AmbassadorEmailPa
     `- Department: ${payload.dept}`,
     `- Year of Study: ${payload.year}`,
     '',
-    'You can check your application status anytime on your PROBE 2027 profile page.',
+    'You can view the WhatsApp QR code and group link anytime from your PROBE 2027 profile page.',
     '',
     'Warm regards,',
     'Team PROBE 2027',
     'Department of ECE, NIT Tiruchirappalli',
   ].join('\n');
 
+  const waSectionHtml =
+    qrAttachment || safeWaLink
+      ? `
+    <div style="padding:20px 18px;border-radius:14px;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.4);margin:0 0 20px;text-align:center;">
+      <p style="margin:0 0 8px;font-size:15px;font-weight:700;color:#ffffff;">Please join the WhatsApp group for further details</p>
+      ${
+        qrAttachment
+          ? `<div style="margin:12px auto;display:inline-block;padding:8px;background:#ffffff;border-radius:12px;">
+               <img src="cid:${AMBASSADOR_QR_CID}" alt="PROBE Campus Ambassador WhatsApp group QR code" width="220" height="220" style="display:block;width:220px;height:220px;border-radius:8px;" />
+             </div>
+             <p style="margin:4px 0 14px;font-size:12.5px;color:#c9f7da;">Scan this QR code using the WhatsApp camera or tap the button below</p>`
+          : ''
+      }
+      ${
+        safeWaLink
+          ? `<div style="margin:8px 0 10px;">
+               <a href="${safeWaLink}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#25d366;color:#052612;text-decoration:none;font-weight:700;font-size:14.5px;">Join WhatsApp Group</a>
+             </div>
+             <p style="margin:0;font-size:12px;color:#aeb7d6;word-break:break-all;">
+               Or open this link: <a href="${safeWaLink}" style="color:#7ef2a6;">${safeWaLink}</a>
+             </p>`
+          : ''
+      }
+    </div>`
+      : '';
+
   const html = `
   <div style="font-family:Figtree,Arial,sans-serif;max-width:560px;margin:0 auto;padding:28px 24px;background:#070c24;color:#edf1ff;border-radius:16px;border:1px solid rgba(111,139,255,0.28);">
     <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ffd970;font-weight:700;">PROBE 2027 · College Ambassador</p>
-    <h1 style="margin:0 0 16px;font-size:24px;color:#ffffff;">Application Received</h1>
+    <h1 style="margin:0 0 16px;font-size:24px;color:#ffffff;">Application Confirmed!</h1>
     <p style="margin:0 0 14px;line-height:1.6;color:#dfe5ff;">Hi <strong>${safeName}</strong>,</p>
-    <p style="margin:0 0 14px;line-height:1.6;color:#dfe5ff;">
-      Thank you for applying to be a <strong>PROBE 2027 College Ambassador</strong>!
-      Your application (<strong>${safeId}</strong>) has been submitted and is currently <strong>Applied &amp; In Review</strong>.
-    </p>
     <p style="margin:0 0 18px;line-height:1.6;color:#dfe5ff;">
-      Please wait until we declare the results. If selected, you will receive a <strong>congratulations email</strong> and will be added to our official <strong>WhatsApp group</strong>.
+      Your <strong>PROBE 2027 College Ambassador</strong> application (<strong>${safeId}</strong>) is <strong>confirmed</strong>!
+      <strong>Please join the WhatsApp group for further details.</strong>
     </p>
+    ${waSectionHtml}
     <div style="padding:16px 18px;border-radius:12px;background:rgba(50,83,220,0.16);border:1px solid rgba(111,139,255,0.25);margin-bottom:20px;">
       <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#9eb2ff;font-weight:700;">Your Details</p>
       <p style="margin:4px 0;font-size:14px;color:#edf1ff;"><strong>Mobile (WhatsApp):</strong> ${safePhone}</p>
@@ -107,6 +160,7 @@ export async function sendAmbassadorConfirmationEmail(payload: AmbassadorEmailPa
         subject,
         html,
         text,
+        ...(qrAttachment ? { attachments: [qrAttachment] } : {}),
       }),
     });
 

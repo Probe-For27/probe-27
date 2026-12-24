@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { z } from 'zod';
+import QRCode from 'qrcode';
 import { authOptions } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
 import { sendAmbassadorConfirmationEmail } from '@/lib/email';
@@ -67,6 +68,25 @@ function formatApplication(doc: {
   };
 }
 
+function getWhatsappGroupLink(): string {
+  const link = process.env.WHATSAPP_GROUP_LINK?.trim() || '';
+  return /^https?:\/\//i.test(link) ? link : '';
+}
+
+async function generateWhatsappQrDataUrl(link: string): Promise<string> {
+  if (!link) return '';
+  try {
+    return await QRCode.toDataURL(link, {
+      width: 260,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+    });
+  } catch (err) {
+    console.warn('[Ambassador] Could not generate QR data URL:', (err as Error).message);
+    return '';
+  }
+}
+
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
@@ -81,11 +101,16 @@ export async function GET() {
     CampusAmbassador.findOne({ userEmail: email }).lean(),
   ]);
 
+  const whatsappGroupLink = existing ? getWhatsappGroupLink() : '';
+  const whatsappQrDataUrl = existing ? await generateWhatsappQrDataUrl(whatsappGroupLink) : '';
+
   return NextResponse.json(
     {
       ok: true,
       signedIn: true,
       application: existing ? formatApplication(existing) : null,
+      whatsappGroupLink,
+      whatsappQrDataUrl,
       prefill: {
         name: user?.name || session.user.name || '',
         email,
@@ -118,13 +143,17 @@ export async function POST(req: Request) {
   const email = session.user.email.toLowerCase();
   await connectDB();
 
+  const whatsappGroupLink = getWhatsappGroupLink();
   const existing = await CampusAmbassador.findOne({ userEmail: email }).lean();
   if (existing) {
+    const whatsappQrDataUrl = await generateWhatsappQrDataUrl(whatsappGroupLink);
     return NextResponse.json(
       {
         ok: false,
         error: 'You have already applied for College Ambassador.',
         application: formatApplication(existing),
+        whatsappGroupLink,
+        whatsappQrDataUrl,
       },
       { status: 409 }
     );
@@ -160,21 +189,25 @@ export async function POST(req: Request) {
     dept: parsed.data.dept,
     year: parsed.data.year,
     promotionIdea: parsed.data.promotionIdea,
-    status: 'In Review',
+    status: 'Confirmed',
     emailSent: false,
   });
 
-  const emailResult = await sendAmbassadorConfirmationEmail({
-    to: email,
-    name: created.name,
-    applicationId: created.applicationId,
-    college: created.college,
-    city: created.city,
-    dept: created.dept,
-    year: created.year,
-    phone: created.phone,
-    contact2: created.contact2,
-  });
+  const [emailResult, whatsappQrDataUrl] = await Promise.all([
+    sendAmbassadorConfirmationEmail({
+      to: email,
+      name: created.name,
+      applicationId: created.applicationId,
+      college: created.college,
+      city: created.city,
+      dept: created.dept,
+      year: created.year,
+      phone: created.phone,
+      contact2: created.contact2,
+      whatsappGroupLink,
+    }),
+    generateWhatsappQrDataUrl(whatsappGroupLink),
+  ]);
 
   if (emailResult.sent) {
     created.emailSent = true;
@@ -184,6 +217,8 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     application: formatApplication(created),
+    whatsappGroupLink,
+    whatsappQrDataUrl,
     emailSent: emailResult.sent,
     emailError: emailResult.error || undefined,
   });

@@ -800,7 +800,7 @@ select:invalid{color:var(--mute)}
 .ca-fab{
   position:fixed;
   left:6px;
-  bottom:94px;
+  bottom:22px;
   z-index:55;
   display:inline-flex;
   align-items:center;
@@ -829,7 +829,7 @@ select:invalid{color:var(--mute)}
   animation:none;
   left:22px;
   bottom:22px;
-  max-width:calc(100vw - 110px);
+  max-width:calc(100vw - 44px);
   transform:none;
   border-color:rgba(251,191,36,.45);
   background:rgba(14,22,60,.92);
@@ -897,15 +897,38 @@ dialog.ca-dlg{width:min(94vw,560px);max-height:90vh;overflow-y:auto}
 .ca-form .fld textarea::placeholder{color:#6d78ad}
 .ca-form .fld textarea:focus{outline:0;border-color:var(--q2);box-shadow:0 0 0 4px rgba(50,83,220,.3)}
 .ca-hint{color:#98a4d8;font-size:12.5px;font-weight:400;line-height:1.35}
+.ca-wa-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  margin:0 0 18px;
+  padding:20px 18px;
+  border:1px solid rgba(37,211,102,.4);
+  border-radius:18px;
+  background:rgba(37,211,102,.08);
+  text-align:center;
+}
+.ca-wa-qr-wrap{
+  padding:8px;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.6);
+}
+.ca-wa-qr{display:block;width:min(240px,100%);height:auto;border-radius:8px}
+.ca-wa-caption{margin:0;color:#c9f7da;font-size:13px;line-height:1.4}
+.ca-wa-btn{background:#25d366;color:#052612;border-color:transparent;box-shadow:0 10px 26px -10px rgba(37,211,102,.7)}
+.ca-wa-btn:hover,.ca-wa-btn:focus-visible{background:#34df74;color:#041e0e}
+.ca-wa-link{color:#8ff2b3;font-size:12.5px;line-height:1.4;word-break:break-all;text-decoration:underline;text-underline-offset:3px}
 .ca-cta{margin-top:6px}
 
 @media(max-width:600px){
-  .ca-fab{bottom:84px;padding:10px 14px;font-size:12.5px;animation-duration:5.5s,1.5s}
-  .ca-fab.applied{left:14px;bottom:14px;max-width:calc(100vw - 94px)}
+  .ca-fab{bottom:14px;padding:10px 14px;font-size:12.5px;animation-duration:5.5s,1.5s}
+  .ca-fab.applied{left:14px;bottom:14px;max-width:calc(100vw - 28px)}
 }
 @media(prefers-reduced-motion:reduce){
   .ca-fab,.ca-pill,.ca-dot{animation:none}
-  .ca-fab{left:22px;bottom:22px;max-width:calc(100vw - 110px);transform:none}
+  .ca-fab{left:22px;bottom:22px;max-width:calc(100vw - 44px);transform:none}
 }
 @media(max-width:760px){
   .gl-row{grid-template-columns:1fr;padding:22px 20px}
