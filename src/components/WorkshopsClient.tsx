@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
@@ -9,10 +9,12 @@ import {
   COMBOS,
   WIMG,
   CO_LOGO,
+  VENUE_MAP_URLS,
   sumOf,
   type WorkshopItem,
 } from '@/lib/probe-data';
-import { prefillKonfhubWidget } from '@/lib/konfhub';
+import { KonfhubWidgetModal } from '@/components/KonfhubWidgetModal';
+import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
 function trimLogo(img: HTMLImageElement) {
   if (img.dataset.t) return;
@@ -51,32 +53,11 @@ export function WorkshopsClient() {
   const { data: session } = useSession();
   const [tab, setTab] = useState<'workshops' | 'combos'>('workshops');
   const [widgetModal, setWidgetModal] = useState<{ title: string; html: string } | null>(null);
-  const dlgRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const d = dlgRef.current;
-    if (!d) return;
-    if (widgetModal) {
-      if (!d.open) d.showModal();
-      requestAnimationFrame(() => d.classList.add('on'));
-    }
-  }, [widgetModal]);
-
-  const closeWidget = () => {
-    const d = dlgRef.current;
-    if (d) {
-      d.classList.remove('on');
-      setTimeout(() => {
-        if (d.open) d.close();
-        setWidgetModal(null);
-      }, 250);
-    } else {
-      setWidgetModal(null);
-    }
-  };
+  const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
 
   const renderCard = (w: WorkshopItem, i: number) => {
     const coName = w.partner || '';
+    const mapUrl = w.mapUrl || VENUE_MAP_URLS[w.venue] || '';
 
     return (
       <article key={w.name} className="card wk wc rv" style={{ '--d': `${(i % 3) * 0.08}s` } as React.CSSProperties}>
@@ -123,16 +104,35 @@ export function WorkshopsClient() {
               </span>
               <b>{w.time || 'TBA'}</b>
             </div>
-            <div className="wc-tile">
-              <span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                Venue
-              </span>
-              <b>{w.venue || 'TBA'}</b>
-            </div>
+            {mapUrl ? (
+              <button
+                type="button"
+                className="wc-tile wc-tile-btn"
+                aria-label={`View map for ${w.venue}`}
+                onClick={() => setMapModal({ title: w.name, venue: w.venue, url: mapUrl })}
+              >
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  Venue
+                </span>
+                <b>{w.venue || 'TBA'}</b>
+                <small className="wc-tile-hint">View map ↗</small>
+              </button>
+            ) : (
+              <div className="wc-tile">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  Venue
+                </span>
+                <b>{w.venue || 'TBA'}</b>
+              </div>
+            )}
             <div className="wc-tile">
               <span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -262,34 +262,22 @@ export function WorkshopsClient() {
         </div>
       </section>
 
-      {widgetModal && (
-        <dialog
-          ref={dlgRef}
-          className="wel reg-dlg"
-          aria-labelledby="wkRegDlgT"
-          onClick={(e) => {
-            if (e.target === dlgRef.current) closeWidget();
-          }}
-          onCancel={(e) => {
-            e.preventDefault();
-            closeWidget();
-          }}
-        >
-          <button className="wel-x" type="button" aria-label="Close registration" onClick={closeWidget}>
-            &times;
-          </button>
-          <h2 id="wkRegDlgT">Register · {widgetModal.title}</h2>
-          <div
-            className="reg-dlg-body"
-            dangerouslySetInnerHTML={{
-              __html: prefillKonfhubWidget(widgetModal.html, {
-                name: session?.user?.name,
-                email: session?.user?.email,
-              }),
-            }}
-          />
-        </dialog>
-      )}
+      <KonfhubWidgetModal
+        target={
+          widgetModal
+            ? {
+                title: widgetModal.title,
+                html: widgetModal.html,
+                prefill: {
+                  name: session?.user?.name,
+                  email: session?.user?.email,
+                },
+              }
+            : null
+        }
+        onClose={() => setWidgetModal(null)}
+      />
+      <VenueMapModal target={mapModal} onClose={() => setMapModal(null)} />
     </>
   );
 }

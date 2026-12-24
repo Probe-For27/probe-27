@@ -492,6 +492,9 @@ select:invalid{color:var(--mute)}
 .wc-tile span{display:flex;align-items:center;gap:7px;font:700 11.5px/1 Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .wc-tile span svg{flex:none;width:14px;height:14px;color:var(--q2)}
 .wc-tile b{font:700 clamp(15px,1.25vw,18px)/1.25 var(--head),sans-serif;color:#fff;letter-spacing:-.005em}
+.wc-tile-btn{width:100%;text-align:left;font:inherit;cursor:pointer}
+.wc-tile-btn:hover,.wc-tile-btn:focus-visible{border-color:rgba(130,155,255,.72);background:linear-gradient(160deg,rgba(65,98,235,.26),rgba(14,24,70,.62));outline:none}
+.wc-tile-hint{font:600 12px/1 Figtree,sans-serif;color:#9eb2ff;letter-spacing:.02em}
 
 /* footer row: seats box + price + Register */
 [data-list=work] .wc-foot{grid-area:f;display:flex;align-items:stretch;gap:12px;margin:0;padding:0;border:0}
@@ -1415,6 +1418,80 @@ select:invalid{color:var(--mute)}
 .gl-meta span:first-child {
     color: #fff;
     font-weight: 700;
+}
+
+.gl-meta .gl-meta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(50,83,220,.12);
+    border: 1px solid rgba(111,139,255,.28);
+    color: #b9c6ff;
+    font: 500 13px Figtree, sans-serif;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .25s, background .25s, color .25s;
+}
+
+.gl-meta .gl-meta-btn > span {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-weight: 500;
+}
+
+.gl-meta .gl-meta-btn:hover,
+.gl-meta .gl-meta-btn:focus-visible {
+    border-color: rgba(130,155,255,.72);
+    background: rgba(65,98,235,.26);
+    color: #fff;
+    outline: none;
+}
+
+.gl-meta-hint {
+    color: #9eb2ff;
+    font: 600 11px/1.1 Figtree, sans-serif;
+    letter-spacing: .02em;
+}
+
+.sch-meta-btn {
+    margin-top: 2px;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid rgba(111,139,255,.28);
+    border-radius: 999px;
+    background: rgba(50,83,220,.12);
+    color: #cfe0ff;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.sch-meta-btn:hover,
+.sch-meta-btn:focus-visible {
+    border-color: rgba(130,155,255,.72);
+    background: rgba(65,98,235,.28);
+    color: #fff;
+    outline: none;
+}
+
+.sch-map-hint {
+    color: #9eb2ff;
+    font-size: 12px;
 }
 
 .gl-meta svg {

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SCHEDULE_DAYS } from '@/lib/probe-data';
+import { SCHEDULE_DAYS, VENUE_MAP_URLS } from '@/lib/probe-data';
+import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
 const TYPE_LABEL: Record<string, string> = {
   program: 'Program',
@@ -12,6 +13,7 @@ const TYPE_LABEL: Record<string, string> = {
 
 export function ScheduleClient() {
   const [active, setActive] = useState(0);
+  const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
   const d = SCHEDULE_DAYS[active];
   let idx = 0;
 
@@ -75,7 +77,28 @@ export function ScheduleClient() {
                         <div className="sch-body">
                           <span className="sch-type">{TYPE_LABEL[s[0]]}</span>
                           <h4>{s[1]}</h4>
-                          <span className="sch-meta">{s[4]}</span>
+                          {VENUE_MAP_URLS[s[4]] ? (
+                            <button
+                              type="button"
+                              className="sch-meta sch-meta-btn"
+                              aria-label={`View map for ${s[4]}`}
+                              onClick={() =>
+                                setMapModal({
+                                  title: s[1],
+                                  venue: s[4],
+                                  url: VENUE_MAP_URLS[s[4]],
+                                })
+                              }
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                                <circle cx="12" cy="10" r="3" />
+                              </svg>
+                              {s[4]} <span className="sch-map-hint">↗</span>
+                            </button>
+                          ) : (
+                            <span className="sch-meta">{s[4]}</span>
+                          )}
                         </div>
                       </li>
                     );
@@ -87,6 +110,8 @@ export function ScheduleClient() {
           <p className="sch-note">Timings and venues may change. Check this page for updates.</p>
         </div>
       </section>
+
+      <VenueMapModal target={mapModal} onClose={() => setMapModal(null)} />
     </>
   );
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { STAY_FEE, STAY_WIDGETS } from '@/lib/probe-data';
-import { extractIframeSrc, prefillKonfhubWidget } from '@/lib/konfhub';
+import { KonfhubWidgetModal, type KonfhubWidgetTarget } from '@/components/KonfhubWidgetModal';
 
 export function StayClient() {
   const { data: session } = useSession();
@@ -15,13 +15,7 @@ export function StayClient() {
     agree: false,
   });
   const [err, setErr] = useState('');
-  const [widgetModal, setWidgetModal] = useState<{
-    days: number;
-    arr: string;
-    html: string;
-    url: string;
-  } | null>(null);
-  const dlgRef = useRef<HTMLDialogElement>(null);
+  const [widgetModal, setWidgetModal] = useState<KonfhubWidgetTarget | null>(null);
 
   useEffect(() => {
     if (!session?.user?.email) {
@@ -49,28 +43,6 @@ export function StayClient() {
       .catch(() => {});
   }, [session?.user?.email, session?.user?.name]);
 
-  useEffect(() => {
-    const d = dlgRef.current;
-    if (!d) return;
-    if (widgetModal) {
-      if (!d.open) d.showModal();
-      requestAnimationFrame(() => d.classList.add('on'));
-    }
-  }, [widgetModal]);
-
-  const closeWidget = () => {
-    const d = dlgRef.current;
-    if (d) {
-      d.classList.remove('on');
-      setTimeout(() => {
-        if (d.open) d.close();
-        setWidgetModal(null);
-      }, 250);
-    } else {
-      setWidgetModal(null);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
@@ -97,9 +69,12 @@ export function StayClient() {
           }
         : undefined;
 
-    const html = prefillKonfhubWidget(rawWidget, prefill);
-    const url = extractIframeSrc(html);
-    setWidgetModal({ days, arr: form.arr, html, url });
+    setWidgetModal({
+      title: `Accommodation (${days} ${days === 1 ? 'day' : 'days'})`,
+      html: rawWidget,
+      note: `From ${form.arr} · Slow connection?`,
+      prefill,
+    });
   };
 
   const fee = STAY_FEE[Number(form.days)] || 0;
@@ -373,44 +348,7 @@ export function StayClient() {
         </div>
       </section>
 
-      {widgetModal && (
-        <dialog
-          ref={dlgRef}
-          className="wel reg-dlg"
-          aria-labelledby="stayRegDlgT"
-          onClick={(e) => {
-            if (e.target === dlgRef.current) closeWidget();
-          }}
-          onCancel={(e) => {
-            e.preventDefault();
-            closeWidget();
-          }}
-        >
-          <button className="wel-x" type="button" aria-label="Close registration" onClick={closeWidget}>
-            &times;
-          </button>
-          <h2 id="stayRegDlgT">
-            Register · Accommodation ({widgetModal.days} {widgetModal.days === 1 ? 'day' : 'days'})
-          </h2>
-          <div className="reg-dlg-bar">
-            <span>From {widgetModal.arr} · Slow connection?</span>
-            {widgetModal.url && (
-              <a
-                className="btn sm ghost reg-dlg-ext"
-                href={widgetModal.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open directly
-                <svg className="ar" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17 17 7M8 7h9v9" />
-                </svg>
-              </a>
-            )}
-          </div>
-          <div className="reg-dlg-body" dangerouslySetInnerHTML={{ __html: widgetModal.html }} />
-        </dialog>
-      )}
+      <KonfhubWidgetModal target={widgetModal} onClose={() => setWidgetModal(null)} />
     </>
   );
 }

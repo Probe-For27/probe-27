@@ -5,6 +5,7 @@ export interface WorkshopItem {
   date: string;
   time: string;
   venue: string;
+  mapUrl?: string;
   mode?: string;
   price: number;
   tag?: string;
@@ -20,6 +21,34 @@ export interface WorkshopItem {
 
 const SAMPLE_WORKSHOP_WIDGET =
   '<iframe src="https://konfhub.com/widget/id/4f8fcc86-4451-4aaf-9e99-4929bc8565d2?name=John+Doe&email_id=sirshivam25@gmail.com" id="konfhub-widget" title="Register for TEST 1" width="100%" height="500" allow="payment"></iframe>';
+
+const THIRD_I_MAP_URL =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.97810528325954!2d78.81459121944577!3d10.76145864394283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8dad3ece3ed9%3A0x70ecbe750635afff!2sTHIRD%20i!5e0!3m2!1sen!2sin!4v1798089022466!5m2!1sen!2sin';
+
+const ORION_MAP_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d715.6956835850486!2d78.81050372820974!3d10.75957383305934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d001112033b%3A0x7f284b6e1715a7df!2sOrion%20Lecture%20Hall!5e0!3m2!1sen!2sin!4v1798090415718!5m2!1sen!2sin';
+/** Placeholder Google Maps embed URLs — replace each with the real embed URL for that venue. */
+const EEE_AUDITORIUM_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.98011636909922!2d78.81449682606113!3d10.75898363127904!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d3f69a4a829%3A0x5f32b8422f259774!2sElectrical%20and%20Electronics%20Engineering%20Department!5e0!3m2!1sen!2sin!4v1798090982973!5m2!1sen!2sin"
+const GJCH_HALL_1_MAP_URL = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d445.5331867615353!2d78.81140214173783!3d10.761632463295774!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d393e96d5b3%3A0x51f910ccdde64c08!2sGolden%20Jubilee%20Convention%20Hall!5e0!3m2!1sen!2sin!4v1798091051039!5m2!1sen!2sin"
+
+const ORION_G7_MAP_URL = ORION_MAP_URL;
+const ORION_G9_MAP_URL = ORION_MAP_URL;
+
+/**
+ * Single source of truth for venue Google Maps embed URLs.
+ * Update the constants above when real links are ready.
+ */
+export const VENUE_MAP_URLS: Record<string, string> = {
+  'Third i - Lotus Lab': THIRD_I_MAP_URL,
+  'Third i - Violet Lab': THIRD_I_MAP_URL,
+  'Third I': THIRD_I_MAP_URL,
+  'Orion G7': ORION_G7_MAP_URL,
+  'Orion G9': ORION_G9_MAP_URL,
+  'Orion G1': ORION_G7_MAP_URL,
+  'Orion G2': ORION_G7_MAP_URL,
+  'Orion G3': ORION_G7_MAP_URL,
+  'EEE Auditorium': EEE_AUDITORIUM_MAP_URL,
+  'GJCH Hall 1': GJCH_HALL_1_MAP_URL,
+};
 
 /**
  * Single source of truth for all workshops.

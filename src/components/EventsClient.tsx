@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
@@ -11,7 +11,7 @@ import {
   WIDGETS,
   RULES,
 } from '@/lib/probe-data';
-import { prefillKonfhubWidget } from '@/lib/konfhub';
+import { KonfhubWidgetModal } from '@/components/KonfhubWidgetModal';
 
 const IC: Record<string, string> = {
   logic: '<path d="M4 6h6a6 6 0 0 1 0 12H4z"/><path d="M2 9h2M2 15h2M16 12h4"/>',
@@ -33,29 +33,6 @@ const ICON_MAP: Record<string, string> = {
 export function EventsClient() {
   const { data: session } = useSession();
   const [widgetName, setWidgetName] = useState<string | null>(null);
-  const dlgRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const d = dlgRef.current;
-    if (!d) return;
-    if (widgetName) {
-      if (!d.open) d.showModal();
-      requestAnimationFrame(() => d.classList.add('on'));
-    }
-  }, [widgetName]);
-
-  const closeWidget = () => {
-    const d = dlgRef.current;
-    if (d) {
-      d.classList.remove('on');
-      setTimeout(() => {
-        if (d.open) d.close();
-        setWidgetName(null);
-      }, 250);
-    } else {
-      setWidgetName(null);
-    }
-  };
 
   const events = EVENTS_DATA.filter((e) => e[0] === 'event');
 
@@ -191,34 +168,21 @@ export function EventsClient() {
         </div>
       </section>
 
-      {widgetName && (
-        <dialog
-          ref={dlgRef}
-          className="wel reg-dlg"
-          aria-labelledby="regDlgT"
-          onClick={(e) => {
-            if (e.target === dlgRef.current) closeWidget();
-          }}
-          onCancel={(e) => {
-            e.preventDefault();
-            closeWidget();
-          }}
-        >
-          <button className="wel-x" type="button" aria-label="Close registration" onClick={closeWidget}>
-            &times;
-          </button>
-          <h2 id="regDlgT">Register · {widgetName}</h2>
-          <div
-            className="reg-dlg-body"
-            dangerouslySetInnerHTML={{
-              __html: prefillKonfhubWidget(WIDGETS[widgetName] || '', {
-                name: session?.user?.name,
-                email: session?.user?.email,
-              }),
-            }}
-          />
-        </dialog>
-      )}
+      <KonfhubWidgetModal
+        target={
+          widgetName
+            ? {
+                title: widgetName,
+                html: WIDGETS[widgetName] || '',
+                prefill: {
+                  name: session?.user?.name,
+                  email: session?.user?.email,
+                },
+              }
+            : null
+        }
+        onClose={() => setWidgetName(null)}
+      />
     </>
   );
 }

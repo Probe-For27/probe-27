@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { COORDINATORS, GL_URLS } from '@/lib/probe-data';
+import { COORDINATORS, GL_URLS, VENUE_MAP_URLS } from '@/lib/probe-data';
+import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
 const ON_CAMPUS = [
   {
@@ -100,6 +101,7 @@ const PROBEYOND = [
 
 export function GLClient() {
   const [tab, setTab] = useState<'oncampus' | 'probeyond'>('oncampus');
+  const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -138,6 +140,7 @@ export function GLClient() {
             <div className="grid gl4">
               {ON_CAMPUS.map((s) => {
                 const regUrl = GL_URLS[s.name];
+                const mapUrl = VENUE_MAP_URLS[s.venue] || '';
                 return (
                 <article key={s.name} className="card gl-card rv" style={{ '--d': s.delay } as React.CSSProperties}>
                   <div className="gl-top">
@@ -191,13 +194,31 @@ export function GLClient() {
                       </svg>
                       {s.time}
                     </span>
-                    <span>
-                      <svg viewBox="0 0 24 24">
-                        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                      </svg>
-                      {s.venue}
-                    </span>
+                    {mapUrl ? (
+                      <button
+                        type="button"
+                        className="gl-meta-btn"
+                        aria-label={`View map for ${s.venue}`}
+                        onClick={() => setMapModal({ title: s.name, venue: s.venue, url: mapUrl })}
+                      >
+                        <svg viewBox="0 0 24 24">
+                          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        <span>
+                          {s.venue}
+                          <small className="gl-meta-hint">View map ↗</small>
+                        </span>
+                      </button>
+                    ) : (
+                      <span>
+                        <svg viewBox="0 0 24 24">
+                          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        {s.venue}
+                      </span>
+                    )}
                   </div>
                 </article>
                 );
@@ -314,6 +335,8 @@ export function GLClient() {
           </div>
         </div>
       </section>
+
+      <VenueMapModal target={mapModal} onClose={() => setMapModal(null)} />
     </>
   );
 }
