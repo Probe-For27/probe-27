@@ -310,3 +310,154 @@ const CampusAmbassadorSchema = new Schema<ICampusAmbassador>(
 
 export const CampusAmbassador: Model<ICampusAmbassador> =
   models.CampusAmbassador || model<ICampusAmbassador>('CampusAmbassador', CampusAmbassadorSchema);
+
+export interface IKonfhubTicket extends Document {
+  bookingId: string;
+  userEmail: string;
+  attendeeName: string;
+  buyerEmail?: string;
+  buyerName?: string;
+  ticketName: string;
+  ticketKind: 'workshop' | 'combo' | 'event' | 'addon' | 'other';
+  items: string[];
+  ticketPrice: number;
+  amountPaid: number;
+  currency: string;
+  paymentId: string;
+  teamName?: string;
+  parentBookingId?: string;
+  parentTicketName?: string;
+  ticketUrl?: string;
+  invoiceUrl?: string;
+  checkedIn: boolean;
+  lastCheckInTime?: string;
+  lastCheckOutTime?: string;
+  lastCheckinName?: string;
+  eventAt?: Date;
+  lastWebhookId?: string;
+  status: 'Active' | 'Cancelled';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const KonfhubTicketSchema = new Schema<IKonfhubTicket>(
+  {
+    bookingId: { type: String, required: true, unique: true, trim: true },
+    userEmail: { type: String, required: true, lowercase: true, trim: true, index: true },
+    attendeeName: { type: String, default: '', trim: true },
+    buyerEmail: { type: String, default: '', lowercase: true, trim: true },
+    buyerName: { type: String, default: '', trim: true },
+    ticketName: { type: String, required: true, trim: true },
+    ticketKind: {
+      type: String,
+      enum: ['workshop', 'combo', 'event', 'addon', 'other'],
+      default: 'other',
+    },
+    items: { type: [String], default: [] },
+    ticketPrice: { type: Number, default: 0 },
+    amountPaid: { type: Number, default: 0 },
+    currency: { type: String, default: 'INR', trim: true },
+    paymentId: { type: String, default: '', trim: true },
+    teamName: { type: String, default: '', trim: true },
+    parentBookingId: { type: String, default: '', trim: true },
+    parentTicketName: { type: String, default: '', trim: true },
+    ticketUrl: { type: String, default: '', trim: true },
+    invoiceUrl: { type: String, default: '', trim: true },
+    checkedIn: { type: Boolean, default: false },
+    lastCheckInTime: { type: String, default: '' },
+    lastCheckOutTime: { type: String, default: '' },
+    lastCheckinName: { type: String, default: '' },
+    eventAt: { type: Date },
+    lastWebhookId: { type: String, default: '' },
+    status: { type: String, enum: ['Active', 'Cancelled'], default: 'Active' },
+  },
+  { timestamps: true }
+);
+
+export const KonfhubTicket: Model<IKonfhubTicket> =
+  models.KonfhubTicket || model<IKonfhubTicket>('KonfhubTicket', KonfhubTicketSchema);
+
+export interface IWebhookLog extends Document {
+  webhookId: string;
+  eventType: string;
+  module: string;
+  bookingId?: string;
+  userEmail?: string;
+  processed: boolean;
+  note?: string;
+  payload: unknown;
+  receivedAt: Date;
+}
+
+const WebhookLogSchema = new Schema<IWebhookLog>(
+  {
+    webhookId: { type: String, required: true, index: true },
+    eventType: { type: String, default: '', index: true },
+    module: { type: String, default: '' },
+    bookingId: { type: String, default: '', index: true },
+    userEmail: { type: String, default: '', lowercase: true, index: true },
+    processed: { type: Boolean, default: false },
+    note: { type: String, default: '' },
+    payload: { type: Schema.Types.Mixed },
+    receivedAt: { type: Date, default: Date.now, index: true },
+  },
+  { timestamps: true }
+);
+
+export const WebhookLog: Model<IWebhookLog> =
+  models.WebhookLog || model<IWebhookLog>('WebhookLog', WebhookLogSchema);
+
+export interface IAccommodationTicket extends Document {
+  bookingId: string;
+  userEmail: string;
+  attendeeName: string;
+  buyerEmail?: string;
+  buyerName?: string;
+  ticketName: string;
+  days: number;
+  ticketPrice: number;
+  amountPaid: number;
+  currency: string;
+  paymentId: string;
+  ticketUrl?: string;
+  invoiceUrl?: string;
+  checkedIn: boolean;
+  lastCheckInTime?: string;
+  lastCheckOutTime?: string;
+  lastCheckinName?: string;
+  eventAt?: Date;
+  lastWebhookId?: string;
+  status: 'Active' | 'Cancelled';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const AccommodationTicketSchema = new Schema<IAccommodationTicket>(
+  {
+    bookingId: { type: String, required: true, unique: true, trim: true },
+    userEmail: { type: String, required: true, lowercase: true, trim: true, index: true },
+    attendeeName: { type: String, default: '', trim: true },
+    buyerEmail: { type: String, default: '', lowercase: true, trim: true },
+    buyerName: { type: String, default: '', trim: true },
+    ticketName: { type: String, required: true, trim: true },
+    days: { type: Number, default: 0 },
+    ticketPrice: { type: Number, default: 0 },
+    amountPaid: { type: Number, default: 0 },
+    currency: { type: String, default: 'INR', trim: true },
+    paymentId: { type: String, default: '', trim: true },
+    ticketUrl: { type: String, default: '', trim: true },
+    invoiceUrl: { type: String, default: '', trim: true },
+    checkedIn: { type: Boolean, default: false },
+    lastCheckInTime: { type: String, default: '' },
+    lastCheckOutTime: { type: String, default: '' },
+    lastCheckinName: { type: String, default: '' },
+    eventAt: { type: Date },
+    lastWebhookId: { type: String, default: '' },
+    status: { type: String, enum: ['Active', 'Cancelled'], default: 'Active' },
+  },
+  { timestamps: true }
+);
+
+export const AccommodationTicket: Model<IAccommodationTicket> =
+  models.AccommodationTicket ||
+  model<IAccommodationTicket>('AccommodationTicket', AccommodationTicketSchema);

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import {
   UPDATES,
   SPONSORS,
@@ -40,7 +41,34 @@ export function HomeClient() {
     tag: "Electronics",
     fact: "The first transistor was demonstrated at Bell Labs in December 1947.",
   });
+  const { data: session, status } = useSession();
+  const [accomRegistered, setAccomRegistered] = useState(false);
   const [popupOpen, setPopupOpen] = useState(false);
+
+  useEffect(() => {
+    if (status !== "authenticated" || !session?.user?.email) {
+      setAccomRegistered(false);
+      return;
+    }
+    const myEmail = session.user.email.toLowerCase();
+    let cancelled = false;
+    fetch("/api/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled || !data?.ok) return;
+        const hasTicket = (data.accommodationTickets || []).some(
+          (t: { status?: string; userEmail?: string }) =>
+            t.status !== "Cancelled" &&
+            String(t.userEmail || "").toLowerCase() === myEmail
+        );
+        const hasPaidStay = (data.stays || []).some((s: { paid?: boolean }) => s.paid);
+        setAccomRegistered(Boolean(hasTicket || hasPaidStay));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.email]);
 
   // Globe animation (exact port from home.js)
   useEffect(() => {
@@ -766,7 +794,11 @@ export function HomeClient() {
                 PROBE 2027.
               </p>
             </div>
-            {!REGISTRATIONS_OPEN ? (
+            {accomRegistered ? (
+              <button type="button" className="btn wk-reg-badge" disabled aria-disabled="true">
+                ✓ Already registered
+              </button>
+            ) : !REGISTRATIONS_OPEN ? (
               <button type="button" className="btn off" disabled aria-disabled="true">
                 {REGISTRATION_CLOSED_LABEL}
               </button>

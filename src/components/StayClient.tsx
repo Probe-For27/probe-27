@@ -12,8 +12,18 @@ import {
 import { KonfhubWidgetModal, type KonfhubWidgetTarget } from '@/components/KonfhubWidgetModal';
 import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
+interface AccomTicket {
+  bookingId: string;
+  userEmail: string;
+  ticketName: string;
+  days: number;
+  ticketUrl: string;
+  invoiceUrl: string;
+  status: string;
+}
+
 export function StayClient() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [form, setForm] = useState({
     arr: '',
     days: '',
@@ -24,6 +34,8 @@ export function StayClient() {
   const [err, setErr] = useState('');
   const [widgetModal, setWidgetModal] = useState<KonfhubWidgetTarget | null>(null);
   const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
+  const [accomTicket, setAccomTicket] = useState<AccomTicket | null>(null);
+  const [legacyStayPaid, setLegacyStayPaid] = useState(false);
 
   useEffect(() => {
     if (!session?.user?.email) {
@@ -49,11 +61,35 @@ export function StayClient() {
         }
       })
       .catch(() => {});
-  }, [session?.user?.email, session?.user?.name]);
+
+    const myEmail = email.toLowerCase();
+    let cancelled = false;
+    fetch('/api/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled || !data?.ok) return;
+        const active = (data.accommodationTickets || []).find(
+          (t: AccomTicket) =>
+            t.status !== 'Cancelled' && String(t.userEmail || '').toLowerCase() === myEmail
+        );
+        setAccomTicket(active || null);
+        setLegacyStayPaid(Boolean((data.stays || []).some((s: { paid?: boolean }) => s.paid)));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.email, session?.user?.name]);
+
+  const alreadyRegistered = Boolean(accomTicket || legacyStayPaid);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
+    if (alreadyRegistered) {
+      setErr('You have already registered for accommodation.');
+      return;
+    }
     if (!REGISTRATIONS_OPEN) {
       setErr(REGISTRATION_CLOSED_LABEL);
       return;
@@ -102,7 +138,23 @@ export function StayClient() {
             <br /> Click below to apply, and please read the guidelines first.
           </p>
           <div className="cta-row rv" style={{ margin: '-10px 0 48px' }}>
-            {!REGISTRATIONS_OPEN ? (
+            {alreadyRegistered ? (
+              <div className="wk-reg-done">
+                <button type="button" className="btn wk-reg-badge" disabled aria-disabled="true">
+                  ✓ Already registered
+                </button>
+                {accomTicket?.ticketUrl && (
+                  <a
+                    className="btn ghost sm"
+                    href={accomTicket.ticketUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Download ticket
+                  </a>
+                )}
+              </div>
+            ) : !REGISTRATIONS_OPEN ? (
               <button type="button" className="btn off" disabled aria-disabled="true">
                 {REGISTRATION_CLOSED_LABEL}
               </button>
@@ -317,7 +369,34 @@ export function StayClient() {
                 </div>
               </div>
 
-              {!REGISTRATIONS_OPEN ? (
+              {alreadyRegistered ? (
+                <div className="wk-reg-done">
+                  <button className="btn wk-reg-badge" type="button" id="stayGo" disabled aria-disabled="true">
+                    ✓ Already registered
+                    {accomTicket ? ` · ${accomTicket.ticketName}` : ''}
+                  </button>
+                  {accomTicket?.ticketUrl && (
+                    <a
+                      className="btn ghost sm"
+                      href={accomTicket.ticketUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Download ticket
+                    </a>
+                  )}
+                  {accomTicket?.invoiceUrl && (
+                    <a
+                      className="btn ghost sm"
+                      href={accomTicket.invoiceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Invoice
+                    </a>
+                  )}
+                </div>
+              ) : !REGISTRATIONS_OPEN ? (
                 <button className="btn off" type="button" id="stayGo" disabled aria-disabled="true">
                   {REGISTRATION_CLOSED_LABEL}
                 </button>

@@ -59,6 +59,51 @@ interface CertRow {
   issuedAt?: string;
 }
 
+interface TicketRow {
+  bookingId: string;
+  userEmail: string;
+  attendeeName: string;
+  buyerEmail: string;
+  buyerName: string;
+  ticketName: string;
+  kind: 'workshop' | 'combo' | 'event' | 'addon' | 'other' | string;
+  items: string[];
+  ticketPrice: number;
+  amountPaid: number;
+  currency: string;
+  paymentId: string;
+  teamName: string;
+  parentTicketName: string;
+  ticketUrl: string;
+  invoiceUrl: string;
+  checkedIn: boolean;
+  lastCheckInTime: string;
+  lastCheckOutTime: string;
+  status: string;
+  time: string;
+}
+
+interface AccomTicketRow {
+  bookingId: string;
+  userEmail: string;
+  attendeeName: string;
+  buyerEmail: string;
+  buyerName: string;
+  ticketName: string;
+  days: number;
+  ticketPrice: number;
+  amountPaid: number;
+  currency: string;
+  paymentId: string;
+  ticketUrl: string;
+  invoiceUrl: string;
+  checkedIn: boolean;
+  lastCheckInTime: string;
+  lastCheckOutTime: string;
+  status: string;
+  time: string;
+}
+
 interface AmbassadorRow {
   id: string;
   name: string;
@@ -398,6 +443,8 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [stays, setStays] = useState<StayRow[]>([]);
   const [certs, setCerts] = useState<CertRow[]>([]);
+  const [tickets, setTickets] = useState<TicketRow[]>([]);
+  const [accomTickets, setAccomTickets] = useState<AccomTicketRow[]>([]);
   const [ambassador, setAmbassador] = useState<AmbassadorRow | null>(null);
   const [admit, setAdmit] = useState<{ html: string; count: number; ids: string[]; pending: number } | null>(null);
   const [admitLoading, setAdmitLoading] = useState(false);
@@ -462,6 +509,8 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
         setRegs(meRes.regs || []);
         setOrders(meRes.orders || []);
         setStays(meRes.stays || []);
+        setTickets(meRes.tickets || []);
+        setAccomTickets(meRes.accommodationTickets || []);
         setAmbassador(meRes.ambassador || null);
       }
       if (certRes.ok) {
@@ -1140,72 +1189,188 @@ export function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
 
                 <h3>Registrations</h3>
                 <div id="regs">
-                  {regs.length ? (
-                    regs.map((r) => (
-                      <div key={r.id} className="acct-r">
-                        <div>
-                          <b>{r.id}</b>
-                          {r.events && (
-                            <span className="ln">
-                              <b>Events:</b> {r.events}
-                            </span>
-                          )}
-                          {r.workshops && (
-                            <span className="ln">
-                              <b>Workshops:</b> {r.workshops}
-                            </span>
-                          )}
-                          <span className="ln">
-                            {r.total ? `Fee ${money(r.total)}` : 'Free'}
-                            {when(r.time) ? ` · Registered ${when(r.time)}` : ''}
-                          </span>
-                          {r.status === 'Pending' && r.total > 0 && (
-                            <button type="button" className="btn sm" onClick={() => handlePayItem('reg', r.id)}>
-                              Pay {money(r.total)}
-                            </button>
-                          )}
-                        </div>
-                        <span className={`badge${r.paid ? ' ok' : ''}`}>
-                          {r.card ? 'Admit card sent' : r.paid ? 'Paid' : r.status === 'Rejected' ? 'Rejected' : 'Payment pending'}
+                  {tickets.map((t) => (
+                    <div key={t.bookingId} className="acct-r">
+                      <div>
+                        <b>{t.ticketName}</b>
+                        <span className="ln">
+                          <b>Booking ID:</b> {t.bookingId}
+                          {t.teamName ? ` · Team: ${t.teamName}` : ''}
                         </span>
+                        {t.userEmail &&
+                          t.userEmail.toLowerCase() !== (session.user.email || '').toLowerCase() && (
+                            <span className="ln">
+                              <b>Attendee:</b> {t.attendeeName ? `${t.attendeeName} (${t.userEmail})` : t.userEmail}
+                            </span>
+                          )}
+                        {t.kind === 'combo' && t.items.length > 0 && (
+                          <span className="ln">
+                            <b>Includes:</b> {t.items.join(', ')}
+                          </span>
+                        )}
+                        {t.parentTicketName && (
+                          <span className="ln">
+                            <b>Add-on for:</b> {t.parentTicketName}
+                          </span>
+                        )}
+                        <span className="ln">
+                          {t.amountPaid > 0
+                            ? `Paid ${money(t.amountPaid)}`
+                            : t.paymentId === 'free_ticket'
+                              ? 'Free ticket'
+                              : t.ticketPrice > 0
+                                ? `Ticket price ${money(t.ticketPrice)}`
+                                : 'Free'}
+                          {when(t.time) ? ` · Registered ${when(t.time)}` : ''}
+                        </span>
+                        {(t.ticketUrl || t.invoiceUrl) && (
+                          <div className="cta-row" style={{ marginTop: 10 }}>
+                            {t.ticketUrl && (
+                              <a
+                                className="btn sm"
+                                href={t.ticketUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Download ticket
+                              </a>
+                            )}
+                            {t.invoiceUrl && (
+                              <a
+                                className="btn sm ghost"
+                                href={t.invoiceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Invoice
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    ))
-                  ) : (
+                      <span className={`badge${t.status === 'Active' ? ' ok' : ''}`}>
+                        {t.checkedIn ? 'Checked in' : t.status === 'Cancelled' ? 'Cancelled' : 'Confirmed'}
+                      </span>
+                    </div>
+                  ))}
+                  {regs.map((r) => (
+                    <div key={r.id} className="acct-r">
+                      <div>
+                        <b>{r.id}</b>
+                        {r.events && (
+                          <span className="ln">
+                            <b>Events:</b> {r.events}
+                          </span>
+                        )}
+                        {r.workshops && (
+                          <span className="ln">
+                            <b>Workshops:</b> {r.workshops}
+                          </span>
+                        )}
+                        <span className="ln">
+                          {r.total ? `Fee ${money(r.total)}` : 'Free'}
+                          {when(r.time) ? ` · Registered ${when(r.time)}` : ''}
+                        </span>
+                        {r.status === 'Pending' && r.total > 0 && (
+                          <button type="button" className="btn sm" onClick={() => handlePayItem('reg', r.id)}>
+                            Pay {money(r.total)}
+                          </button>
+                        )}
+                      </div>
+                      <span className={`badge${r.paid ? ' ok' : ''}`}>
+                        {r.card ? 'Admit card sent' : r.paid ? 'Paid' : r.status === 'Rejected' ? 'Rejected' : 'Payment pending'}
+                      </span>
+                    </div>
+                  ))}
+                  {!tickets.length && !regs.length && (
                     <p className="acct-empty">
-                      No registrations yet. <Link href="/#register">Register now</Link>
+                      No registrations yet. <Link href="/workshops">Browse workshops</Link>
                     </p>
                   )}
                 </div>
 
                 <h3>Accommodation</h3>
                 <div id="stays">
-                  {stays.length ? (
-                    stays.map((s) => (
-                      <div key={s.id} className="acct-r">
-                        <div>
-                          <b>{s.id}</b>
-                          <span className="ln">
-                            <b>Hostel:</b> {s.hostel}
-                          </span>
-                          <span className="ln">
-                            <b>Stay:</b> {s.arrival} · {s.days} {s.days === 1 ? 'day' : 'days'}
-                          </span>
-                          <span className="ln">
-                            Fee {money(s.amount)}
-                            {when(s.time) ? ` · Requested ${when(s.time)}` : ''}
-                          </span>
-                          {s.status === 'Pending' && s.amount > 0 && (
-                            <button type="button" className="btn sm" onClick={() => handlePayItem('stay', s.id)}>
-                              Pay {money(s.amount)}
-                            </button>
-                          )}
-                        </div>
-                        <span className={`badge${s.paid ? ' ok' : ''}`}>
-                          {s.paid ? 'Paid' : s.status === 'Rejected' || s.status === 'Cancelled' ? s.status : 'Payment pending'}
+                  {accomTickets.map((t) => (
+                    <div key={t.bookingId} className="acct-r">
+                      <div>
+                        <b>{t.ticketName}</b>
+                        <span className="ln">
+                          <b>Booking ID:</b> {t.bookingId}
+                          {t.days > 0 ? ` · ${t.days} ${t.days === 1 ? 'day' : 'days'}` : ''}
                         </span>
+                        {t.userEmail &&
+                          t.userEmail.toLowerCase() !== (session.user.email || '').toLowerCase() && (
+                            <span className="ln">
+                              <b>Attendee:</b> {t.attendeeName ? `${t.attendeeName} (${t.userEmail})` : t.userEmail}
+                            </span>
+                          )}
+                        <span className="ln">
+                          {t.amountPaid > 0
+                            ? `Paid ${money(t.amountPaid)}`
+                            : t.paymentId === 'free_ticket'
+                              ? 'Free ticket'
+                              : t.ticketPrice > 0
+                                ? `Ticket price ${money(t.ticketPrice)}`
+                                : 'Free'}
+                          {when(t.time) ? ` · Registered ${when(t.time)}` : ''}
+                        </span>
+                        {(t.ticketUrl || t.invoiceUrl) && (
+                          <div className="cta-row" style={{ marginTop: 10 }}>
+                            {t.ticketUrl && (
+                              <a
+                                className="btn sm"
+                                href={t.ticketUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Download ticket
+                              </a>
+                            )}
+                            {t.invoiceUrl && (
+                              <a
+                                className="btn sm ghost"
+                                href={t.invoiceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Invoice
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    ))
-                  ) : (
+                      <span className={`badge${t.status === 'Active' ? ' ok' : ''}`}>
+                        {t.checkedIn ? 'Checked in' : t.status === 'Cancelled' ? 'Cancelled' : 'Confirmed'}
+                      </span>
+                    </div>
+                  ))}
+                  {stays.map((s) => (
+                    <div key={s.id} className="acct-r">
+                      <div>
+                        <b>{s.id}</b>
+                        <span className="ln">
+                          <b>Hostel:</b> {s.hostel}
+                        </span>
+                        <span className="ln">
+                          <b>Stay:</b> {s.arrival} · {s.days} {s.days === 1 ? 'day' : 'days'}
+                        </span>
+                        <span className="ln">
+                          Fee {money(s.amount)}
+                          {when(s.time) ? ` · Requested ${when(s.time)}` : ''}
+                        </span>
+                        {s.status === 'Pending' && s.amount > 0 && (
+                          <button type="button" className="btn sm" onClick={() => handlePayItem('stay', s.id)}>
+                            Pay {money(s.amount)}
+                          </button>
+                        )}
+                      </div>
+                      <span className={`badge${s.paid ? ' ok' : ''}`}>
+                        {s.paid ? 'Paid' : s.status === 'Rejected' || s.status === 'Cancelled' ? s.status : 'Payment pending'}
+                      </span>
+                    </div>
+                  ))}
+                  {!accomTickets.length && !stays.length && (
                     <p className="acct-empty">
                       No accommodation requests yet. <Link href="/stay#apply">Request accommodation</Link>
                     </p>

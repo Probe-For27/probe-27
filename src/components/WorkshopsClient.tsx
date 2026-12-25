@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
@@ -51,15 +51,80 @@ function trimLogo(img: HTMLImageElement) {
   }
 }
 
+function normalizeKey(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+interface RegisteredMap {
+  byItem: Record<string, string>; // normalized workshop/combo name -> ticketUrl (or '')
+}
+
 export function WorkshopsClient() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [tab, setTab] = useState<'workshops' | 'combos'>('workshops');
   const [widgetModal, setWidgetModal] = useState<{ title: string; html: string } | null>(null);
   const [mapModal, setMapModal] = useState<VenueMapTarget | null>(null);
+  const [registered, setRegistered] = useState<RegisteredMap>({ byItem: {} });
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !session?.user?.email) {
+      setRegistered({ byItem: {} });
+      return;
+    }
+
+    const myEmail = session.user.email.toLowerCase();
+    let cancelled = false;
+
+    fetch('/api/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled || !data?.ok) return;
+        const byItem: Record<string, string> = {};
+
+        for (const t of data.tickets || []) {
+          if (t.status === 'Cancelled') continue;
+          // Only mark as registered for the actual attendee (not a buyer who bought for someone else)
+          if (String(t.userEmail || '').toLowerCase() !== myEmail) continue;
+          const url = typeof t.ticketUrl === 'string' ? t.ticketUrl : '';
+          if (t.ticketName) {
+            const k = normalizeKey(String(t.ticketName));
+            if (!(k in byItem) || (!byItem[k] && url)) byItem[k] = url;
+          }
+          for (const item of t.items || []) {
+            const k = normalizeKey(String(item));
+            if (k && (!(k in byItem) || (!byItem[k] && url))) byItem[k] = url;
+          }
+        }
+
+        for (const r of data.regs || []) {
+          if (!r.paid) continue;
+          for (const raw of String(r.workshops || '').split(',')) {
+            const k = normalizeKey(raw);
+            if (k && !(k in byItem)) byItem[k] = '';
+          }
+        }
+
+        setRegistered({ byItem });
+      })
+      .catch(() => {
+        // ignore
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.email]);
+
+  const getTicketUrlForItem = (name: string): string | null => {
+    const key = normalizeKey(name);
+    return key in registered.byItem ? registered.byItem[key] : null;
+  };
 
   const renderCard = (w: WorkshopItem, i: number) => {
     const coName = w.partner || '';
     const mapUrl = w.mapUrl || VENUE_MAP_URLS[w.venue] || '';
+    const ticketUrl = getTicketUrlForItem(w.name);
+    const isRegistered = ticketUrl !== null;
 
     return (
       <article key={w.name} className="card wk wc rv" style={{ '--d': `${(i % 3) * 0.08}s` } as React.CSSProperties}>
@@ -151,7 +216,23 @@ export function WorkshopsClient() {
               <div className="wc-price">
                 <b>₹{w.price}/-</b>
               </div>
-              {!REGISTRATIONS_OPEN ? (
+              {isRegistered ? (
+                <div className="wk-reg-done">
+                  <span className="btn sm wk-reg-badge" aria-label={`Registered for ${w.name}`}>
+                    ✓ Registered
+                  </span>
+                  {ticketUrl && (
+                    <a
+                      className="wk-ticket-link"
+                      href={ticketUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View ticket ↗
+                    </a>
+                  )}
+                </div>
+              ) : !REGISTRATIONS_OPEN ? (
                 <button type="button" className="btn sm off" disabled aria-disabled="true">
                   {REGISTRATION_CLOSED_LABEL}
                 </button>
@@ -212,6 +293,10 @@ export function WorkshopsClient() {
               {COMBOS.map((c, i) => {
                 const full = sumOf(c.pick);
                 const best = c.pick.length === 3;
+                const comboTicketUrl = getTicketUrlForItem(c.name);
+                const allPickedRegistered = c.pick.length > 0 && c.pick.every((p) => getTicketUrlForItem(p) !== null);
+                const isComboRegistered = comboTicketUrl !== null || allPickedRegistered;
+                const displayTicketUrl = comboTicketUrl || c.pick.map((p) => getTicketUrlForItem(p)).find(Boolean) || '';
                 return (
                   <article key={c.name} className={`card cmb rv${best ? ' best' : ''}`} style={{ '--d': `${(i % 4) * 0.08}s` } as React.CSSProperties}>
                     <h3>
@@ -231,7 +316,23 @@ export function WorkshopsClient() {
                       <s>₹{full}</s>
                       <span className="cmb-save">Save ₹{full - c.price}</span>
                     </div>
-                    {!REGISTRATIONS_OPEN ? (
+                    {isComboRegistered ? (
+                      <div className="wk-reg-done">
+                        <span className="btn sm wk-reg-badge" aria-label={`Registered for ${c.name} combo`}>
+                          ✓ Registered
+                        </span>
+                        {displayTicketUrl && (
+                          <a
+                            className="wk-ticket-link"
+                            href={displayTicketUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View ticket ↗
+                          </a>
+                        )}
+                      </div>
+                    ) : !REGISTRATIONS_OPEN ? (
                       <button type="button" className="btn sm off" disabled aria-disabled="true">
                         {REGISTRATION_CLOSED_LABEL}
                       </button>

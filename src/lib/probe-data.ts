@@ -1,4 +1,4 @@
-export const REGISTRATIONS_OPEN = false;
+export const REGISTRATIONS_OPEN = true;
 export const REGISTRATION_CLOSED_LABEL = 'Registration not started yet';
 
 export type EventTuple = [kind: 'event' | 'work', name: string, date: string, tag: string, desc: string];
@@ -23,7 +23,7 @@ export interface WorkshopItem {
 }
 
 const SAMPLE_WORKSHOP_WIDGET =
-  '<iframe src="https://konfhub.com/widget/id/4f8fcc86-4451-4aaf-9e99-4929bc8565d2?name=John+Doe&email_id=sirshivam25@gmail.com" id="konfhub-widget" title="Register for TEST 1" width="100%" height="500" allow="payment"></iframe>';
+  '<iframe src="https://konfhub.com/widget/id/4f8fcc86-4451-4aaf-9e99-4929bc8565d2" id="konfhub-widget" title="Register for TEST 1" width="100%" height="500" allow="payment"></iframe>';
 
 const THIRD_I_MAP_URL =
   'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.97810528325954!2d78.81459121944577!3d10.76145864394283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8dad3ece3ed9%3A0x70ecbe750635afff!2sTHIRD%20i!5e0!3m2!1sen!2sin!4v1798089022466!5m2!1sen!2sin';
