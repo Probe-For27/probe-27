@@ -1,56 +1,123 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { HOSTELS, VENUE_MAP_URLS } from '@/lib/probe-data';
 
-const LM: [string, string, string, string?, number?, string?][] = [
-  ['Main Gate', 'adm', 'Entry and exit with a security desk', 'l', 1],
-  ['PR Desk', 'adm', 'Visitor and event enquiries', 'l'],
-  ['Admin Block', 'adm', 'Administrative offices', 'l'],
-  ['EEE Auditorium', 'edu', 'Talks and events venue', 'r', 1],
-  ['Barn Hall', 'edu', 'Gatherings and events', 'l'],
-  ['Food Stalls', 'mkt', 'Snacks, meals and chai', 'l'],
-  ['SBI ATM', 'mkt', 'Cash machine', 'r'],
-  ['Orion Lecture Hall Complex', 'edu', 'Lecture halls', 'r'],
-  ['Golden Jubilee Conference Hall (GJCH)', 'edu', 'Conferences and ceremonies', 'r'],
-  ['Third I', 'edu', 'Campus landmark', 'r'],
-  ['Dept of ECE (SJB)', 'edu', 'Classes and labs. PROBE is hosted here', 'l', 1],
-  ['2K Market', 'mkt', 'Shops and eateries', 'r', 1],
-  ['SBI Bank & ATM', 'mkt', 'Bank branch and ATM', 'r'],
-  ['Hospital', 'hlt', 'Campus hospital', 'r', 1],
-  ['Beryl Hostel', 'host', 'Student hostel', 'l'],
-  ['Zircon A Hostel', 'host', 'Student hostel', 'r'],
-  ['Zircon B Hostel', 'host', 'Student hostel', 'r'],
-  ['Zircon C Hostel', 'host', 'Student hostel', 'l'],
-  ['Aquamarine A Hostel', 'host', 'Student hostel', 'r', 1],
-  ['Aquamarine B Hostel', 'host', 'Student hostel', 'r'],
-  ['Opal Hostel', 'host', 'Student hostel', 'r', 1],
-  ['Pond', 'rec', 'Campus pond', 'r', 1, 'P'],
-  ['NSO Ground', 'rec', 'Sports ground', 'r', 1, 'G'],
-  ['Opal Park', 'rec', 'Park for walks and jogging', 'r', 1, 'O'],
-  ['Tunnel', 'rec', 'Pedestrian underpass between blocks', 'r', 0, 'T'],
-];
+export interface CampusLocation {
+  name: string;
+  cat: 'adm' | 'edu' | 'mkt' | 'hlt' | 'host' | 'rec';
+  desc: string;
+  /** Paste the Google Maps Share -> Embed a map URL (`https://www.google.com/maps/embed?pb=...`) */
+  embedUrl: string;
+  /** Optional direct Google Maps link for the "Open in Maps" button */
+  mapsLink?: string;
+}
 
-const FIX: Record<string, [number, number]> = {
-  'Main Gate': [78.813324, 10.757309],
-  'PR Desk': [78.813018, 10.757841],
-  'Admin Block': [78.813279, 10.759569],
-  'EEE Auditorium': [78.814721, 10.762582],
-  'Barn Hall': [78.813246, 10.760261],
-  'Food Stalls': [78.813744, 10.76307],
-  'SBI ATM': [78.814128, 10.761084],
-  'Orion Lecture Hall Complex': [78.814264, 10.758688],
-  'Golden Jubilee Conference Hall (GJCH)': [78.814458, 10.759751],
-  'Third I': [78.814972, 10.758642],
-  'Dept of ECE (SJB)': [78.814807, 10.75929],
-  '2K Market': [78.808348, 10.765407],
-  'SBI Bank & ATM': [78.795118, 10.763796],
-  Hospital: [78.821829, 10.75343],
-  'Beryl Hostel': [78.817486, 10.762628],
-  'Zircon A Hostel': [78.817519, 10.765969],
-  'Zircon B Hostel': [78.818014, 10.766705],
-  'Zircon C Hostel': [78.816832, 10.766657],
-  'Aquamarine A Hostel': [78.813658, 10.762845],
+/** Default map shown before a specific place is selected. Replace with your preferred campus embed URL if needed. */
+const DEFAULT_CAMPUS_EMBED_URL = 'https://www.google.com/maps?q=NIT+Tiruchirappalli&output=embed';
+
+const hostelEmbed = (name: string) =>
+  [...HOSTELS.boys, ...HOSTELS.girls].find((h) => h.name === name)?.embedUrl || '';
+
+const hostelLink = (name: string) => {
+  const link = [...HOSTELS.boys, ...HOSTELS.girls].find((h) => h.name === name)?.mapsLink || '';
+  return link && !link.includes('/maps/embed') ? link : '';
 };
+
+/**
+ * Campus locations shown on /map.
+ * Add or update each location's `embedUrl` with its Google Maps embed link.
+ * 
+ */
+
+
+export const CAMPUS_LOCATIONS: CampusLocation[] = [
+  // Admin
+  { name: 'Main Gate', cat: 'adm', desc: 'Entry and exit with a security desk', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.709341844709!2d78.81073327540959!3d10.756869489390272!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d48c8059d85%3A0x1a868fb4a5a73a10!2sNITT%20Main%20Gate!5e0!3m2!1sen!2sin!4v1798190432712!5m2!1sen!2sin" },
+  // { name: 'PR Desk', cat: 'adm', desc: 'Visitor and event enquiries', embedUrl: '' },
+  { name: 'Admin Block', cat: 'adm', desc: 'Administrative offices', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.98021153354847!2d78.81366895918939!3d10.758866499900819!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d4bcef90fc3%3A0xd5bea6378546c46a!2sOffice%20Of%20The%20Deans%20NIT%20TRICHY!5e0!3m2!1sen!2sin!4v1798190601970!5m2!1sen!2sin" },
+
+  // Academic & Venues (already wired from probe-data.ts)
+  {
+    name: 'EEE Auditorium',
+    cat: 'edu',
+    desc: 'Talks and guest lectures venue',
+    embedUrl: VENUE_MAP_URLS['EEE Auditorium'] || '',
+  },
+  {
+    name: 'Orion Lecture Hall Complex',
+    cat: 'edu',
+    desc: 'Lecture halls (G1, G2, G3, G7, G9)',
+    embedUrl: VENUE_MAP_URLS['Orion G7'] || '',
+  },
+  {
+    name: 'Golden Jubilee Convention Hall (GJCH)',
+    cat: 'edu',
+    desc: 'Conferences, guest lectures and ceremonies',
+    embedUrl: VENUE_MAP_URLS['GJCH Hall 1'] || '',
+  },
+  {
+    name: 'Third I',
+    cat: 'edu',
+    desc: 'Lotus Lab, Violet Lab and workshops venue',
+    embedUrl: VENUE_MAP_URLS['Third I'] || '',
+  },
+  { name: 'Dept of ECE (SJB)', cat: 'edu', desc: 'Classes and labs. PROBE is hosted here', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d459.9949473160116!2d78.8164787929961!3d10.761060320616206!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d4749957a4b%3A0xfc796e03e3a25f39!2sDepartment%20of%20Electronics%20and%20Communication%20Engineering!5e0!3m2!1sen!2sin!4v1798191190470!5m2!1sen!2sin" },
+  { name: 'Barn Hall', cat: 'edu', desc: 'Gatherings and events', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1012.9352076354788!2d78.81309619829311!3d10.759701536661332!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d629caf2fbb%3A0x165282096ce1668f!2sBarn%20Hall!5e0!3m2!1sen!2sin!4v1798191243167!5m2!1sen!2sin" },
+
+  // Market & services
+  { name: 'Food Stalls', cat: 'mkt', desc: 'Snacks, meals and chai', embedUrl: 'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1044.0047401129866!2d78.81315937300249!3d10.758855756801836!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1798190694871!5m2!1sen!2sin' },
+  { name: '2K Market', cat: 'mkt', desc: 'Shops and eateries', embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d276.48569084674006!2d78.81908185120228!3d10.761027134446723!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8dd4b55820c9%3A0x2110d32406abaaa!2s2K%20Market!5e0!3m2!1sen!2sin!4v1798190739519!5m2!1sen!2sin' },
+  { name: 'SBI ATM', cat: 'mkt', desc: 'Cash machine', embedUrl: 'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d244.97865627547296!2d78.81895177946215!3d10.760780602180892!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1798190794772!5m2!1sen!2sin' },
+  { name: 'SBI Bank & ATM', cat: 'mkt', desc: 'Bank branch and ATM', embedUrl: 'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d244.97865627547296!2d78.81895177946215!3d10.760780602180892!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1798190794772!5m2!1sen!2sin' },
+
+  // Health
+  { name: 'Hospital', cat: 'hlt', desc: 'Campus hospital', embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1292.5947086518006!2d78.81866215824755!3d10.762164729979563!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d46e4b3652b%3A0x6c57ee566378d2d7!2sNITT%20Hospital!5e0!3m2!1sen!2sin!4v1798190845402!5m2!1sen!2sin' },
+
+  // Hostels (already wired from probe-data.ts)
+  {
+    name: 'Aquamarine A Hostel',
+    cat: 'host',
+    desc: 'Boys hostel',
+    embedUrl: hostelEmbed('Aquamarine A'),
+    mapsLink: hostelLink('Aquamarine A'),
+  },
+  { name: 'Aquamarine B Hostel', cat: 'host', desc: 'Boys hostel', embedUrl: hostelEmbed('Aquamarine A'), },
+  { name: 'Beryl Hostel', cat: 'host', desc: 'Student hostel', embedUrl: '' },
+  {
+    name: 'Zircon A Hostel',
+    cat: 'host',
+    desc: 'Boys hostel',
+    embedUrl: hostelEmbed('Zircon A'),
+    mapsLink: hostelLink('Zircon A'),
+  },
+  {
+    name: 'Zircon B Hostel',
+    cat: 'host',
+    desc: 'Boys hostel',
+    embedUrl: hostelEmbed('Zircon B'),
+    mapsLink: hostelLink('Zircon B'),
+  },
+  {
+    name: 'Zircon C Hostel',
+    cat: 'host',
+    desc: 'Boys hostel',
+    embedUrl: hostelEmbed('Zircon C'),
+    mapsLink: hostelLink('Zircon C'),
+  },
+  {
+    name: 'Opal Hostel',
+    cat: 'host',
+    desc: 'Girls hostel (Opal A, B, E, F)',
+    embedUrl: hostelEmbed('Opal A'),
+    mapsLink: hostelLink('Opal A'),
+  },
+
+  // Recreation & landmarks
+  { name: 'NSO Ground', cat: 'rec', desc: 'Sports ground', embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d540.1793282189487!2d78.8142212958284!3d10.757482509069643!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d3f9a54233d%3A0x4742f0b9fc8c7006!2sNSO%20Ground%2C%20NITT!5e0!3m2!1sen!2sin!4v1798190917451!5m2!1sen!2sin' },
+  { name: 'Opal Park', cat: 'rec', desc: 'Park for walks and jogging', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1067.518866859367!2d78.81968488808818!3d10.759423741441545!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0045688ae7%3A0xfe67b05bbabc866c!2sChildren's%20Park%20NIT!5e0!3m2!1sen!2sin!4v1798190964533!5m2!1sen!2sin" },
+  { name: 'Tunnel', cat: 'rec', desc: 'Pedestrian underpass between blocks', embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d410.81417222782034!2d78.81872849479572!3d10.758274237131063!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baa8d0045688ae7%3A0xfe67b05bbabc866c!2sChildren's%20Park%20NIT!5e0!3m2!1sen!2sin!4v1798191079604!5m2!1sen!2sin" },
+];
 
 const CATS: [string, string, string][] = [
   ['all', 'All places', '#ffffff'],
@@ -65,151 +132,57 @@ const CC = Object.fromEntries(CATS.map((c) => [c[0], c[2]]));
 const CN = Object.fromEntries(CATS.map((c) => [c[0], c[1]]));
 
 const MAP_CSS = `
-.mapcard{--land:#eaf1fd;--ground:#dbe7fb;--campus:#eef4fe;--road:#ffffff;--roadc:#bfd0f3;--major:#7c9cf0;--water:#8cc4f6;--park:#c4e5ee;--bld:#b6c8f1;--bldl:#8aa3e4;--label:#14307c;--accent:#2f56e0}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .mchips button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;color:var(--white);border-radius:99px;padding:7px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
 .mchips button:hover{border-color:var(--q2)}
 .mchips button.on{background:var(--q);border-color:var(--q)}
 .mchips i{width:9px;height:9px;border-radius:50%;background:var(--pc,#fff)}
-.mapwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:16px;align-items:start}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);gap:16px;align-items:start}
 .mapcard,.lg{border:1px solid var(--line);border-radius:26px;background:var(--ink)}
 .mapcard{padding:14px;position:relative;overflow:hidden}
-.sv{position:relative;border-radius:16px;overflow:hidden;background:var(--ground);height:min(78vh,720px);min-height:420px}
-.maplibregl-ctrl-attrib{font:11px Figtree,sans-serif}
-.pin{position:relative;width:28px;height:36px;cursor:pointer;outline:0;transition:opacity .25s}
-.pin.dim{opacity:.15;pointer-events:none}
-.pin svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(20,30,80,.35));transition:transform .2s;transform-origin:50% 100%}
-.pin path{fill:var(--pc);stroke:#fff;stroke-width:1.6}
-.pin text{font:700 11px Figtree,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
-.pin:hover svg,.pin:focus-visible svg,.pin.on svg{transform:scale(1.3)}
-.pin.on path{stroke:var(--accent);stroke-width:2.2}
-.pin .lb{position:absolute;top:4px;white-space:nowrap;font:600 12px Figtree,sans-serif;color:var(--label);text-shadow:0 0 3px #f8f9fe,0 0 3px #f8f9fe,0 0 3px #f8f9fe,0 0 3px #f8f9fe;pointer-events:none;opacity:0;transition:opacity .2s}
-.pin.r .lb{left:32px}.pin.l .lb{right:32px}
-.pin.always .lb,.pin:hover .lb,.pin:focus-visible .lb,.pin.on .lb{opacity:1}
-.pin:hover,.pin.on{z-index:5}
-.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin:12px 4px 0;min-height:70px;font:500 15px Figtree,sans-serif}
-.info b{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:99px;background:var(--pc,var(--q));font:700 14px Syne,sans-serif}
-.info h4{font:700 20px Syne,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
-.bd{display:inline-block;padding:3px 10px;border-radius:99px;font:600 13px Figtree,sans-serif;color:#fff;background:var(--pc,var(--q))}
-.info .m2{grid-column:1/-1;color:var(--mute);font-size:14.5px;line-height:1.45}
-.keys{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 4px 2px;font-size:14px;color:var(--mute)}
-.keys i{display:inline-block;width:18px;height:10px;margin-right:7px;border-radius:3px;vertical-align:middle}
-.lg{padding:12px;max-height:640px;overflow:auto}
+.sv{position:relative;border-radius:16px;overflow:hidden;background:rgba(5,11,36,.75);height:min(74vh,640px);min-height:380px;display:grid;place-items:center}
+.sv iframe{display:block;width:100%;height:100%;border:0}
+.sv-empty{padding:36px 24px;text-align:center;color:#aeb7d6;max-width:420px}
+.sv-empty h4{margin:0 0 8px;color:#fff;font:700 20px Syne,sans-serif}
+.sv-empty p{margin:0 0 18px;font-size:14.5px;line-height:1.5}
+.info{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin:14px 4px 2px;font:500 15px Figtree,sans-serif}
+.info-main{min-width:0;flex:1}
+.info-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-bottom:4px}
+.info h4{font:700 20px Syne,sans-serif;margin:0;letter-spacing:-.01em}
+.bd{display:inline-block;padding:3px 10px;border-radius:99px;font:600 12.5px Figtree,sans-serif;color:#fff;background:var(--pc,var(--q))}
+.info .m2{color:var(--mute);font-size:14.5px;line-height:1.45}
+.info-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lg{padding:12px;max-height:min(78vh,740px);overflow:auto}
 .lg h3{font-size:22px;margin:8px 10px 10px}
-.lg ol{list-style:none;padding:0;display:grid;gap:2px}.lg li.hide{display:none}
-.lg button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--white);padding:9px 10px;border-radius:12px;font:500 15px/1.3 Figtree,sans-serif;cursor:pointer;transition:background .2s}
+.lg ol{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+.lg li.hide{display:none}
+.lg button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--white);padding:10px 12px;border-radius:12px;font:500 14.5px/1.3 Figtree,sans-serif;cursor:pointer;transition:background .2s}
 .lg button:hover,.lg button.on{background:rgba(50,83,220,.3)}
-.lg button span{flex:1}
-@media(max-width:900px){.mapwrap{grid-template-columns:1fr}.lg{max-height:none}}
+.lg button i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--pc,#fff)}
+.lg button span{flex:1;min-width:0}
+.lg button small{flex:none;font:600 11px/1 Figtree,sans-serif;color:#8ea4ff;padding:4px 8px;border:1px solid rgba(111,139,255,.35);border-radius:99px}
+@media(max-width:900px){.mapwrap{grid-template-columns:1fr}.lg{max-height:none}.sv{height:min(62vh,460px);min-height:320px}}
 `;
+
+function buildMapsSearchUrl(loc: CampusLocation): string {
+  if (loc.mapsLink) return loc.mapsLink;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${loc.name.replace(/ \(.*\)/, '')} NIT Tiruchirappalli`
+  )}`;
+}
 
 export function MapClient() {
   const [filt, setFilt] = useState('all');
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const mapObjRef = useRef<{ easeTo: (o: unknown) => void } | null>(null);
-  const markersRef = useRef<{ el: HTMLElement; c: string; ll: [number, number] | null }[]>([]);
+  const [selectedName, setSelectedName] = useState<string | null>(null);
 
-  useEffect(() => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
-    document.head.appendChild(link);
+  const selected = selectedName
+    ? CAMPUS_LOCATIONS.find((l) => l.name === selectedName) || null
+    : null;
 
-    const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    script.async = true;
-    script.onload = () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const ml = (window as any).maplibregl;
-      if (!ml) return;
-      const mc = document.getElementById('mc');
-      if (!mc) return;
-      const P = (n: string) => getComputedStyle(mc).getPropertyValue('--' + n).trim();
-      const inn = (l: string[]) => ['in', ['get', 'class'], ['literal', l]];
-      const W = (a: number, b: number) => ['interpolate', ['exponential', 1.5], ['zoom'], 14, a, 20, b];
-      const MAJOR = ['motorway', 'trunk', 'primary', 'secondary'];
-      const MINOR = ['tertiary', 'minor', 'service', 'busway', 'unclassified'];
-      const style = {
-        version: 8,
-        sources: { o: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': P('ground') } },
-          { id: 'campus', type: 'fill', source: 'o', 'source-layer': 'landuse', filter: inn(['school', 'university', 'college']), paint: { 'fill-color': P('campus') } },
-          { id: 'grass', type: 'fill', source: 'o', 'source-layer': 'landcover', filter: inn(['grass', 'wood']), paint: { 'fill-color': P('park'), 'fill-opacity': 0.55 } },
-          { id: 'park', type: 'fill', source: 'o', 'source-layer': 'park', paint: { 'fill-color': P('park'), 'fill-opacity': 0.8 } },
-          { id: 'pitch', type: 'fill', source: 'o', 'source-layer': 'landuse', filter: inn(['pitch', 'stadium']), paint: { 'fill-color': P('park') } },
-          { id: 'water', type: 'fill', source: 'o', 'source-layer': 'water', paint: { 'fill-color': P('water') } },
-          { id: 'wway', type: 'line', source: 'o', 'source-layer': 'waterway', paint: { 'line-color': P('water'), 'line-width': W(1, 4) } },
-          { id: 'rc', type: 'line', source: 'o', 'source-layer': 'transportation', filter: inn([...MAJOR, ...MINOR]), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P('roadc'), 'line-width': W(3, 16) } },
-          { id: 'rp', type: 'line', source: 'o', 'source-layer': 'transportation', filter: inn(['path', 'track', 'pedestrian']), layout: { 'line-cap': 'round' }, paint: { 'line-color': P('roadc'), 'line-width': W(0.8, 2.4), 'line-dasharray': [2, 1.5] } },
-          { id: 'rm', type: 'line', source: 'o', 'source-layer': 'transportation', filter: inn(MINOR), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P('road'), 'line-width': W(2, 13) } },
-          { id: 'rj', type: 'line', source: 'o', 'source-layer': 'transportation', filter: inn(MAJOR), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P('major'), 'line-width': W(2.6, 15) } },
-          { id: 'bf', type: 'fill', source: 'o', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': P('bld') } },
-          { id: 'bl', type: 'line', source: 'o', 'source-layer': 'building', minzoom: 15, paint: { 'line-color': P('bldl'), 'line-width': 0.9 } },
-        ],
-      };
-
-      const map = new ml.Map({
-        container: 'sv',
-        style,
-        center: [78.8148, 10.7622],
-        zoom: 16.4,
-        minZoom: 14.5,
-        maxZoom: 19.5,
-        maxBounds: [[78.79, 10.74], [78.84, 10.78]],
-        dragRotate: false,
-        pitchWithRotate: false,
-        attributionControl: { compact: true },
-      });
-      map.touchZoomRotate.disableRotation();
-      map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
-      mapObjRef.current = map;
-
-      markersRef.current = LM.map((a, i) => {
-        const lab = a[5] || String(i + 1);
-        const el = document.createElement('div');
-        el.className = `pin ${a[3] || 'r'}${a[4] ? ' always' : ''}`;
-        el.tabIndex = 0;
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', `${lab} ${a[0]}`);
-        el.style.setProperty('--pc', CC[a[1]]);
-        el.innerHTML = `<svg viewBox="0 0 28 36" width="28" height="36"><path d="M14 35C12 29 3 24 3 13a11 11 0 1 1 22 0c0 11-9 16-11 22z"/><text x="14" y="17">${lab}</text></svg><span class="lb">${a[0].replace(/ \(.*/, '')}</span>`;
-        el.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          setSelectedIdx(i);
-        });
-        const ll = FIX[a[0]] || null;
-        if (ll) {
-          new ml.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll).addTo(map);
-        }
-        return { el, c: a[1], ll };
-      });
-      // Keep the initial view focused on the main campus; outliers like the far ATM and hospital
-      // remain reachable from the legend without zooming the whole map out.
-      map.fitBounds(
-        [
-          [78.8123, 10.7575],
-          [78.819, 10.7668],
-        ],
-        { padding: 48, maxZoom: 16.8, duration: 0 },
-      );
-    };
-    document.body.appendChild(script);
-    return () => {
-      script.remove();
-      link.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    markersRef.current.forEach((m, i) => {
-      m.el.classList.toggle('dim', filt !== 'all' && m.c !== filt);
-      m.el.classList.toggle('on', selectedIdx === i);
-    });
-  }, [filt, selectedIdx]);
-
-  const selItem = selectedIdx !== null ? LM[selectedIdx] : null;
-  const selLab = selItem ? selItem[5] || String(selectedIdx! + 1) : '';
+  const activeEmbedUrl = selected ? selected.embedUrl.trim() : DEFAULT_CAMPUS_EMBED_URL;
+  const externalLink = selected
+    ? buildMapsSearchUrl(selected)
+    : 'https://www.google.com/maps/search/?api=1&query=NIT+Tiruchirappalli';
 
   return (
     <>
@@ -218,7 +191,9 @@ export function MapClient() {
       <section className="pg">
         <div className="wrap">
           <h2 className="rv">Campus Map</h2>
-          <p className="sub rv">A map of the campus. Tap a marker or pick a place from the list to see what it is.</p>
+          <p className="sub rv">
+            Pick a place from the list to view its exact Google Maps location right here.
+          </p>
           <div className="mchips rv" id="chips">
             {CATS.map(([k, l, col]) => (
               <button
@@ -234,62 +209,97 @@ export function MapClient() {
           </div>
           <div className="mapwrap rv">
             <div className="mapcard" id="mc">
-              <div className="sv" id="sv" />
-              <div className="info" id="info" aria-live="polite">
-                {selItem ? (
-                  <>
-                    <b style={{ '--pc': CC[selItem[1]] } as React.CSSProperties}>{selLab}</b>
-                    <div>
-                      <h4>{selItem[0]}</h4>
-                      <span className="bd" style={{ '--pc': CC[selItem[1]] } as React.CSSProperties}>
-                        {CN[selItem[1]]}
-                      </span>
-                    </div>
-                    {selItem[2] && <div className="m2">{selItem[2]}</div>}
-                  </>
+              <div className="sv" id="sv">
+                {activeEmbedUrl ? (
+                  <iframe
+                    key={activeEmbedUrl}
+                    src={activeEmbedUrl}
+                    title={selected ? `Map for ${selected.name}` : 'NIT Tiruchirappalli Campus Map'}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
                 ) : (
-                  <div className="m2">Select a place to see details.</div>
+                  <div className="sv-empty">
+                    <h4>{selected?.name}</h4>
+                    <p>
+                      Embed link hasn&apos;t been added for this location yet. You can open it directly in Google Maps for now.
+                    </p>
+                    <a
+                      className="btn sm"
+                      href={externalLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open in Google Maps ↗
+                    </a>
+                  </div>
                 )}
               </div>
-              <div className="keys">
-                <span>
-                  <i style={{ background: '#8cc4f6' }} />
-                  Water
-                </span>
-                <span>
-                  <i style={{ background: '#c4e5ee' }} />
-                  Grounds and parks
-                </span>
-                <span>
-                  <i style={{ background: '#b6c8f1' }} />
-                  Buildings
-                </span>
-                <span>
-                  <i style={{ background: '#7c9cf0' }} />
-                  Main roads
-                </span>
+
+              <div className="info" id="info" aria-live="polite">
+                <div className="info-main">
+                  {selected ? (
+                    <>
+                      <div className="info-top">
+                        <h4>{selected.name}</h4>
+                        <span
+                          className="bd"
+                          style={{ '--pc': CC[selected.cat] } as React.CSSProperties}
+                        >
+                          {CN[selected.cat]}
+                        </span>
+                      </div>
+                      <div className="m2">{selected.desc}</div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="info-top">
+                        <h4>NIT Tiruchirappalli Campus</h4>
+                      </div>
+                      <div className="m2">Select any location from the list to zoom directly to it.</div>
+                    </>
+                  )}
+                </div>
+                <div className="info-actions">
+                  {selected && (
+                    <button
+                      type="button"
+                      className="btn sm ghost"
+                      onClick={() => setSelectedName(null)}
+                    >
+                      Full campus
+                    </button>
+                  )}
+                  {/* <a
+                    className="btn sm"
+                    href={externalLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open in Maps ↗
+                  </a> */}
+                </div>
               </div>
             </div>
+
             <div className="lg">
-              <h3>Legend</h3>
+              <h3>Places</h3>
               <ol id="lg">
-                {LM.map((a, i) => {
-                  const hide = filt !== 'all' && a[1] !== filt;
+                {CAMPUS_LOCATIONS.map((loc) => {
+                  const hide = filt !== 'all' && loc.cat !== filt;
+                  const active = selectedName === loc.name;
                   return (
-                    <li key={a[0]} className={hide ? 'hide' : undefined}>
+                    <li key={loc.name} className={hide ? 'hide' : undefined}>
                       <button
                         type="button"
-                        className={selectedIdx === i ? 'on' : ''}
-                        style={{ '--pc': CC[a[1]] } as React.CSSProperties}
-                        onClick={() => {
-                          setSelectedIdx(i);
-                          const ll = FIX[a[0]];
-                          if (ll && mapObjRef.current) {
-                            mapObjRef.current.easeTo({ center: ll, zoom: 17, duration: 700 });
-                          }
-                        }}
+                        className={active ? 'on' : ''}
+                        style={{ '--pc': CC[loc.cat] } as React.CSSProperties}
+                        onClick={() => setSelectedName(loc.name)}
                       >
-                        <span>{a[0]}</span>
+                        <i aria-hidden="true" />
+                        <span>{loc.name}</span>
+                        {loc.embedUrl.trim() && <small>Pin</small>}
                       </button>
                     </li>
                   );
