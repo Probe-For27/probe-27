@@ -412,23 +412,12 @@ export function AmbassadorWidget() {
                       name="dept"
                       required
                       maxLength={60}
-                      list="caDeptList"
+                      
                       placeholder="e.g. ECE"
                       value={form.dept}
                       onChange={(e) => setForm({ ...form, dept: e.target.value })}
                     />
-                    <datalist id="caDeptList">
-                      <option value="ECE" />
-                      <option value="EEE" />
-                      <option value="CSE" />
-                      <option value="IT" />
-                      <option value="Mechanical" />
-                      <option value="Civil" />
-                      <option value="Chemical" />
-                      <option value="Instrumentation" />
-                      <option value="Production" />
-                      <option value="Metallurgy" />
-                    </datalist>
+                    
                   </label>
                   <label className="fld">
                     Year of study *

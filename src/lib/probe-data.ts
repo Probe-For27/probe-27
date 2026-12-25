@@ -1,3 +1,6 @@
+export const REGISTRATIONS_OPEN = false;
+export const REGISTRATION_CLOSED_LABEL = 'Registration not started yet';
+
 export type EventTuple = [kind: 'event' | 'work', name: string, date: string, tag: string, desc: string];
 
 export interface WorkshopItem {

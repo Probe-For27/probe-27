@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { UPDATES, SPONSORS, LAB_FACTS } from "@/lib/probe-data";
+import {
+  UPDATES,
+  SPONSORS,
+  LAB_FACTS,
+  REGISTRATIONS_OPEN,
+  REGISTRATION_CLOSED_LABEL,
+} from "@/lib/probe-data";
 import { DeflectText } from "./DeflectText";
 
 const TOPICS = [
@@ -760,9 +766,15 @@ export function HomeClient() {
                 PROBE 2027.
               </p>
             </div>
-            <Link className="btn" href="/stay#apply" data-mag="">
-              Register for accommodation
-            </Link>
+            {!REGISTRATIONS_OPEN ? (
+              <button type="button" className="btn off" disabled aria-disabled="true">
+                {REGISTRATION_CLOSED_LABEL}
+              </button>
+            ) : (
+              <Link className="btn" href="/stay#apply" data-mag="">
+                Register for accommodation
+              </Link>
+            )}
           </div>
         </div>
       </section>

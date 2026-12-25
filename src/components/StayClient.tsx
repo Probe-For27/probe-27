@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { HOSTELS, STAY_FEE, STAY_WIDGETS } from '@/lib/probe-data';
+import {
+  HOSTELS,
+  STAY_FEE,
+  STAY_WIDGETS,
+  REGISTRATIONS_OPEN,
+  REGISTRATION_CLOSED_LABEL,
+} from '@/lib/probe-data';
 import { KonfhubWidgetModal, type KonfhubWidgetTarget } from '@/components/KonfhubWidgetModal';
 import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
@@ -48,6 +54,10 @@ export function StayClient() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
+    if (!REGISTRATIONS_OPEN) {
+      setErr(REGISTRATION_CLOSED_LABEL);
+      return;
+    }
     const days = Number(form.days);
     if (!form.arr) {
       setErr('Please select the date you want accommodation from.');
@@ -92,9 +102,15 @@ export function StayClient() {
             <br /> Click below to apply, and please read the guidelines first.
           </p>
           <div className="cta-row rv" style={{ margin: '-10px 0 48px' }}>
-            <a className="btn" href="#apply" data-mag="">
-              Register for accommodation
-            </a>
+            {!REGISTRATIONS_OPEN ? (
+              <button type="button" className="btn off" disabled aria-disabled="true">
+                {REGISTRATION_CLOSED_LABEL}
+              </button>
+            ) : (
+              <a className="btn" href="#apply" data-mag="">
+                Register for accommodation
+              </a>
+            )}
           </div>
 
           <h3 className="gl-h rv">Guidelines</h3>
@@ -301,9 +317,15 @@ export function StayClient() {
                 </div>
               </div>
 
-              <button className="btn" type="submit" id="stayGo">
-                Proceed to register
-              </button>
+              {!REGISTRATIONS_OPEN ? (
+                <button className="btn off" type="button" id="stayGo" disabled aria-disabled="true">
+                  {REGISTRATION_CLOSED_LABEL}
+                </button>
+              ) : (
+                <button className="btn" type="submit" id="stayGo">
+                  Proceed to register
+                </button>
+              )}
               <p id="stayErr" className="err" role="alert">
                 {err}
               </p>

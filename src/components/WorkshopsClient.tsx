@@ -10,6 +10,8 @@ import {
   WIMG,
   CO_LOGO,
   VENUE_MAP_URLS,
+  REGISTRATIONS_OPEN,
+  REGISTRATION_CLOSED_LABEL,
   sumOf,
   type WorkshopItem,
 } from '@/lib/probe-data';
@@ -149,7 +151,11 @@ export function WorkshopsClient() {
               <div className="wc-price">
                 <b>₹{w.price}/-</b>
               </div>
-              {w.widget ? (
+              {!REGISTRATIONS_OPEN ? (
+                <button type="button" className="btn sm off" disabled aria-disabled="true">
+                  {REGISTRATION_CLOSED_LABEL}
+                </button>
+              ) : w.widget ? (
                 <button
                   type="button"
                   className="btn sm"
@@ -225,7 +231,11 @@ export function WorkshopsClient() {
                       <s>₹{full}</s>
                       <span className="cmb-save">Save ₹{full - c.price}</span>
                     </div>
-                    {c.widget ? (
+                    {!REGISTRATIONS_OPEN ? (
+                      <button type="button" className="btn sm off" disabled aria-disabled="true">
+                        {REGISTRATION_CLOSED_LABEL}
+                      </button>
+                    ) : c.widget ? (
                       <button
                         type="button"
                         className="btn sm"

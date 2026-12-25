@@ -10,6 +10,8 @@ import {
   EVENT_URLS,
   WIDGETS,
   RULES,
+  REGISTRATIONS_OPEN,
+  REGISTRATION_CLOSED_LABEL,
 } from '@/lib/probe-data';
 import { KonfhubWidgetModal } from '@/components/KonfhubWidgetModal';
 
@@ -72,7 +74,11 @@ export function EventsClient() {
                   <p>{e[4]}</p>
                   <div className="ev-foot pt-6">
                     <div className="ev-act">
-                      {closed ? (
+                      {!REGISTRATIONS_OPEN ? (
+                        <button type="button" className="btn sm off" disabled aria-disabled="true">
+                          {REGISTRATION_CLOSED_LABEL}
+                        </button>
+                      ) : closed ? (
                         <span className="btn sm off" role="link" aria-disabled="true">
                           {closed}
                         </span>

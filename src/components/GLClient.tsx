@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { COORDINATORS, GL_URLS, VENUE_MAP_URLS } from '@/lib/probe-data';
+import {
+  COORDINATORS,
+  GL_URLS,
+  VENUE_MAP_URLS,
+  REGISTRATIONS_OPEN,
+  REGISTRATION_CLOSED_LABEL,
+} from '@/lib/probe-data';
 import { VenueMapModal, type VenueMapTarget } from '@/components/VenueMapModal';
 
 const ON_CAMPUS = [
@@ -161,17 +167,22 @@ export function GLClient() {
                   <h3>{s.name}</h3>
                   <p>{s.desc}</p>
                   <div className="gl-actions">
-                    {regUrl && (
-                      <a
-                        className="btn sm"
-                        href={regUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Register for ${s.name} on Unstop`}
-                      >
-                        Register
-                      </a>
-                    )}
+                    {regUrl &&
+                      (!REGISTRATIONS_OPEN ? (
+                        <button type="button" className="btn sm off" disabled aria-disabled="true">
+                          {REGISTRATION_CLOSED_LABEL}
+                        </button>
+                      ) : (
+                        <a
+                          className="btn sm"
+                          href={regUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Register for ${s.name} on Unstop`}
+                        >
+                          Register
+                        </a>
+                      ))}
                     <button className="gl-know-btn" type="button">
                       Know Your Guest
                       <svg viewBox="0 0 24 24">

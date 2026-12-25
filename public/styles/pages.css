@@ -317,7 +317,7 @@ dialog.reg-dlg h2{font-size:clamp(22px,3vw,28px);margin-bottom:16px;padding-righ
 .seats.full .seats-bar i{background:#ff9db0}
 .seats.wait .seats-bar i{width:35%;transform:none;opacity:.5;animation:seatSk 1.4s ease-in-out infinite alternate}
 @keyframes seatSk{to{transform:translateX(185%)}}
-.btn.off{background:#26305e;box-shadow:none;opacity:.6;pointer-events:none;cursor:not-allowed}
+.btn.off{background:#26305e;box-shadow:none;opacity:.6;pointer-events:none;cursor:not-allowed;white-space:normal;text-align:center;max-width:100%}
 
 /* loading skeleton (shop + admit card) */
 .sk,.adm-sk{border:1px solid var(--line);background:linear-gradient(110deg,rgba(185,198,255,.04) 30%,rgba(185,198,255,.11) 50%,rgba(185,198,255,.04) 70%);background-size:200% 100%;animation:skSh 1.4s linear infinite}
@@ -392,6 +392,7 @@ select:invalid{color:var(--mute)}
 .ev-foot .seats{margin:0 0 16px}
 .ev-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ev-act .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ev-act .btn.off{white-space:normal}
 
 /* gold Hackathon card */
 .card.gold{border-color:rgba(255,230,150,.8);
@@ -465,7 +466,7 @@ select:invalid{color:var(--mute)}
 
 /* footer: price + button (PROBEYOND cards; workshop bars restyle it below) */
 .wc-foot{margin-top:auto}
-.wc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.wc-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
 .wc-price{display:flex;flex-direction:column;gap:2px;min-width:0}
 .wc-price b{font:800 22px/1 var(--head),sans-serif;color:#fff}
 .wc-price small{font-size:11px;color:var(--mute);line-height:1.3}
